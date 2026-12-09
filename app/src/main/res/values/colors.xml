@@ -2,4 +2,21 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Paleta "mapa del tesoro" de Good Guides -->
+    <color name="pergamino">#FFF4E4BC</color>        <!-- Fondo del mapa -->
+    <color name="pergamino_claro">#FFFBF3DC</color>  <!-- Tarjetas -->
+    <color name="pergamino_oscuro">#FFE2C994</color> <!-- Bordes quemados del mapa -->
+    <color name="tinta">#FF3B2A1A</color>            <!-- Texto, como tinta antigua -->
+    <color name="tinta_suave">#FF7A5C3E</color>
+    <color name="madera">#FF4E342E</color>           <!-- Barra superior: madera del barco -->
+    <color name="madera_oscura">#FF2E1F1A</color>    <!-- Menú inferior -->
+    <color name="oro">#FFD4A437</color>              <!-- Monedas de oro -->
+    <color name="oro_claro">#FFF3D27A</color>
+    <color name="rojo_x">#FFB23A2B</color>           <!-- La X que marca el tesoro -->
+    <color name="mar">#FF1F4E5F</color>              <!-- Azul del mar -->
+
+    <!-- Modo noche en alta mar -->
+    <color name="noche_fondo">#FF1C1712</color>
+    <color name="noche_tarjeta">#FF2B231B</color>
 </resources>
