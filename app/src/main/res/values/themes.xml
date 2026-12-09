@@ -1,9 +1,89 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Tema de la app: un mapa del tesoro (pergamino, madera y oro). -->
     <style name="Base.Theme.GoodGuides" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/madera</item>
+        <item name="colorOnPrimary">@color/pergamino</item>
+        <item name="colorPrimaryContainer">@color/pergamino_oscuro</item>
+        <item name="colorOnPrimaryContainer">@color/tinta</item>
+        <item name="colorSecondary">@color/oro</item>
+        <item name="colorOnSecondary">@color/tinta</item>
+        <item name="colorSecondaryContainer">@color/oro_claro</item>
+        <item name="colorOnSecondaryContainer">@color/tinta</item>
+        <item name="colorTertiary">@color/rojo_x</item>
+        <item name="android:colorBackground">@color/pergamino</item>
+        <item name="colorOnBackground">@color/tinta</item>
+        <item name="colorSurface">@color/pergamino_claro</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="colorOnSurfaceVariant">@color/tinta_suave</item>
+        <item name="colorSurfaceContainerLow">@color/pergamino_claro</item>
+        <item name="colorSurfaceContainer">@color/pergamino_claro</item>
+        <item name="colorSurfaceContainerHigh">@color/pergamino_claro</item>
+        <item name="colorSurfaceContainerHighest">@color/pergamino</item>
+        <item name="colorOutline">@color/tinta_suave</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:textColorSecondary">@color/tinta_suave</item>
+        <item name="android:windowBackground">@drawable/fondo_pergamino</item>
+        <!-- La barra de estado queda sobre la madera: iconos claros -->
+        <item name="alertDialogTheme">@style/GG.Dialogo</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <style name="Theme.GoodGuides" parent="Base.Theme.GoodGuides" />
+
+    <!-- Barra superior de madera con el título en dorado -->
+    <style name="GG.Toolbar" parent="">
+        <item name="android:background">@color/madera</item>
+        <item name="titleTextColor">@color/oro</item>
+        <item name="titleTextAppearance">@style/GG.Toolbar.Titulo</item>
+        <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+    </style>
+
+    <style name="GG.Toolbar.Titulo" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">serif</item>
+        <item name="fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Títulos de sección: tinta roja como en los mapas antiguos -->
+    <style name="GG.Seccion" parent="">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/rojo_x</item>
+        <item name="android:layout_marginTop">18dp</item>
+        <item name="android:layout_marginBottom">4dp</item>
+    </style>
+
+    <!-- Títulos grandes (nombre de la guía, saludo del capitán) -->
+    <style name="GG.Titulo" parent="">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- Indicador del elemento elegido en el menú inferior -->
+    <style name="GG.IndicadorMenu" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/madera_oscura</item>
+    </style>
+
+    <!-- Diálogos con fondo de pergamino -->
+    <style name="GG.Dialogo" parent="ThemeOverlay.Material3.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/fondo_dialogo</item>
+        <item name="colorPrimary">?attr/colorOnSurface</item>
+    </style>
+
+    <!-- Botón principal de madera -->
+    <style name="GG.Boton" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/madera</item>
+        <item name="android:textColor">@color/oro</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Botón secundario con borde de tinta -->
+    <style name="GG.BotonBorde" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/tinta_suave</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:fontFamily">serif</item>
+    </style>
 </resources>

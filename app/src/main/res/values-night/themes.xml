@@ -1,7 +1,29 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Modo noche en alta mar: madera oscura, pergamino como texto y oro. -->
     <style name="Base.Theme.GoodGuides" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/oro</item>
+        <item name="colorOnPrimary">@color/tinta</item>
+        <item name="colorPrimaryContainer">@color/madera</item>
+        <item name="colorOnPrimaryContainer">@color/pergamino</item>
+        <item name="colorSecondary">@color/oro</item>
+        <item name="colorOnSecondary">@color/tinta</item>
+        <item name="colorSecondaryContainer">@color/madera</item>
+        <item name="colorOnSecondaryContainer">@color/oro_claro</item>
+        <item name="colorTertiary">@color/rojo_x</item>
+        <item name="android:colorBackground">@color/noche_fondo</item>
+        <item name="colorOnBackground">@color/pergamino</item>
+        <item name="colorSurface">@color/noche_tarjeta</item>
+        <item name="colorOnSurface">@color/pergamino</item>
+        <item name="colorOnSurfaceVariant">@color/pergamino_oscuro</item>
+        <item name="colorSurfaceContainerLow">@color/noche_tarjeta</item>
+        <item name="colorSurfaceContainer">@color/noche_tarjeta</item>
+        <item name="colorSurfaceContainerHigh">@color/noche_tarjeta</item>
+        <item name="colorSurfaceContainerHighest">@color/noche_fondo</item>
+        <item name="colorOutline">@color/pergamino_oscuro</item>
+        <item name="android:textColorPrimary">@color/pergamino</item>
+        <item name="android:textColorSecondary">@color/pergamino_oscuro</item>
+        <item name="android:windowBackground">@drawable/fondo_pergamino</item>
+        <item name="alertDialogTheme">@style/GG.Dialogo</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

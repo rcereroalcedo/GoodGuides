@@ -1,3 +1,27 @@
 <resources>
-    <string name="app_name">GoodGuides</string>
+    <string name="app_name">Good Guides</string>
+
+    <!-- Listas usadas por los Spinner y los filtros (compartidas por todo el equipo) -->
+    <string-array name="categorias">
+        <item>Historia</item>
+        <item>Jefes</item>
+        <item>Coleccionables</item>
+        <item>Builds</item>
+        <item>Logros</item>
+    </string-array>
+
+    <string-array name="plataformas">
+        <item>PC</item>
+        <item>PlayStation</item>
+        <item>Xbox</item>
+        <item>Nintendo Switch</item>
+        <item>Móvil</item>
+        <item>Multiplataforma</item>
+    </string-array>
+
+    <string-array name="dificultades">
+        <item>Fácil</item>
+        <item>Media</item>
+        <item>Difícil</item>
+    </string-array>
 </resources>
