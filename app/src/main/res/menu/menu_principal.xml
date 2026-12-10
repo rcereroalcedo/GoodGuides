@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menú de opciones (OptionsMenu) de la barra superior -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_ajustes"
+        android:title="Ajustes del barco"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_acerca_de"
+        android:title="La tripulación"
+        app:showAsAction="never" />
+</menu>
