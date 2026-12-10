@@ -246,3 +246,62 @@ Usamos **tres formas de guardar datos**, cada una para lo que mejor encaja:
 
 Todos los datos se mantienen al cerrar y volver a abrir la app.
 
+---
+
+## 5. Permisos y justificación (RA2.j)
+
+| Permiso | Para qué | Cuándo se pide |
+|---|---|---|
+| `READ_MEDIA_IMAGES` (Android 13+) / `READ_EXTERNAL_STORAGE` (Android 12 o menos) | Elegir una imagen de la galería como portada de la guía | Al pulsar "Añadir portada desde la galería" en `CrearGuiaActivity`. Si se deniega se muestra un `AlertDialog` ("Sin catalejo no hay portada") explicando cómo activarlo |
+| `POST_NOTIFICATIONS` (Android 13+) | Avisar con una notificación cuando se publica una guía | Una sola vez al abrir la app (`MainActivity`). Si se deniega la app funciona igual, solo sin avisos |
+
+Se piden en tiempo de ejecución con `registerForActivityResult(ActivityResultContracts.RequestPermission())`.
+
+---
+
+## 6. Emulación y pruebas (RA1.h)
+
+**Pruebas automáticas:**
+
+- `ModeloTest` (pruebas unitarias, se ejecutan en el PC): separación de pasos, cálculo de valoración, filtros y rangos.
+- `GuiaRepositorioTest` (prueba instrumentada, se ejecuta en el emulador): insertar, leer, marcar favorita y borrar en SQLite.
+
+**Pruebas manuales en emuladores** (capturas en `docs/capturas/`):
+
+| Dispositivo | Tamaño / API | Capturas |
+|---|---|---|
+| Medium Phone (emulador) | 6,4" · API 37 | `capturas/01_mapa.png` ... `capturas/09_noche.png` |
+| _Segundo emulador (p. ej. Pixel Tablet o Small Phone)_ | _tamaño · API_ | _capturas_ |
+| _Dispositivo real (si es posible)_ | _modelo · versión_ | _capturas_ |
+
+Casos probados: navegación entre pestañas, búsqueda y filtros, ver detalle, valorar, guardar en el botín, compartir,
+crear guía con y sin portada, editar, hundir, permisos concedidos/denegados, modo noche,
+tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan.
+
+---
+
+## 7. Generación del APK (RA2.h)
+
+- APK de pruebas: `Build > Build App Bundle(s) / APK(s) > Build APK(s)` → `app/build/outputs/apk/debug/app-debug.apk`
+- APK firmado: `Build > Generate Signed App Bundle / APK > APK`, creando un keystore del equipo → `app/release/app-release.apk`
+
+---
+
+## 8. Dificultades encontradas
+
+- **Edge-to-edge en Android 15+:** las barras del sistema tapaban la Toolbar y el menú inferior. Sacamos el código de la plantilla a la extensión `ajustarABarrasDelSistema()`, que además consume los *insets* para que el menú inferior no deje el hueco dos veces, y también deja sitio al teclado.
+- **Imágenes que desaparecían:** al guardar solo la URI de la galería, la imagen dejaba de verse al reiniciar. Ahora copiamos la imagen a la memoria interna.
+- **Permisos distintos según la versión:** Android 13 cambió `READ_EXTERNAL_STORAGE` por `READ_MEDIA_IMAGES`, así que elegimos el permiso según `Build.VERSION.SDK_INT`.
+- **Refrescar listas al volver de otra pantalla:** lo resolvimos recargando los datos en `onResume()`.
+- **Diálogos blancos que rompían el estilo:** creamos el tema `GG.Dialogo` para que todos tengan fondo de pergamino.
+- _(Añadid aquí las vuestras)_
+
+## 9. Mejoras futuras
+
+- Base de datos en la nube (Firebase) para compartir guías de verdad entre usuarios.
+- Inicio de sesión y perfiles públicos.
+- Comentarios en las guías.
+- Hacer fotos con la cámara además de elegirlas de la galería.
+- Pasar los textos a `strings.xml` para traducir la app a otros idiomas.
+- Migrar SQLite a Room y las pantallas a Jetpack Compose.
+- Fuente pirata descargable (p. ej. *Pirata One* de Google Fonts) para los títulos.
