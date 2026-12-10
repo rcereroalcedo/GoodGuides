@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Formulario para trazar (crear) o corregir (editar) un mapa -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/madera"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/GG.Toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo_pergamino">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <ImageView
+                android:id="@+id/ivPortada"
+                android:layout_width="match_parent"
+                android:layout_height="150dp"
+                android:background="@drawable/fondo_portada"
+                android:contentDescription="Portada de la guía"
+                android:padding="12dp" />
+
+            <Button
+                android:id="@+id/btnImagen"
+                style="@style/GG.BotonBorde"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Añadir portada desde la galería" />
+
+            <EditText
+                android:id="@+id/etTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="serif"
+                android:hint="Título de la guía"
+                android:inputType="textCapSentences"
+                android:maxLength="80" />
+
+            <AutoCompleteTextView
+                android:id="@+id/actvJuego"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:completionThreshold="1"
+                android:fontFamily="serif"
+                android:hint="Videojuego"
+                android:inputType="textCapWords" />
+
+            <TextView
+                style="@style/GG.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Categoría" />
+
+            <Spinner
+                android:id="@+id/spCategoria"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:entries="@array/categorias" />
+
+            <TextView
+                style="@style/GG.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Plataforma" />
+
+            <Spinner
+                android:id="@+id/spPlataforma"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:entries="@array/plataformas" />
+
+            <TextView
+                style="@style/GG.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Dificultad" />
+
+            <RadioGroup
+                android:id="@+id/rgDificultad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbFacil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="Fácil" />
+
+                <RadioButton
+                    android:id="@+id/rbMedia"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Media" />
+
+                <RadioButton
+                    android:id="@+id/rbDificil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Difícil" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/GG.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Contenido" />
+
+            <EditText
+                android:id="@+id/etDescripcion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:gravity="top"
+                android:hint="La leyenda (descripción breve)"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="2" />
+
+            <EditText
+                android:id="@+id/etPasos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:gravity="top"
+                android:hint="La ruta: escribe un paso por línea"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="4" />
+
+            <EditText
+                android:id="@+id/etConsejos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:gravity="top"
+                android:hint="Consejos del viejo lobo de mar"
+                android:inputType="textMultiLine|textCapSentences"
+                android:minLines="2" />
+
+            <CheckBox
+                android:id="@+id/cbSpoilers"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="serif"
+                android:text="☠ Contiene spoilers" />
+
+            <Button
+                android:id="@+id/btnFecha"
+                style="@style/GG.BotonBorde"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/btnPublicar"
+                style="@style/GG.Boton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="16dp"
+                android:paddingVertical="12dp"
+                android:text="⚓  Publicar guía" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
