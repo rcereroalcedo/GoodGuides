@@ -1,6 +1,9 @@
 package com.example.goodguides.ui
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
@@ -9,6 +12,7 @@ import android.widget.RatingBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.goodguides.R
 import com.example.goodguides.data.GuiaRepositorio
@@ -20,7 +24,7 @@ import com.google.android.material.appbar.MaterialToolbar
 
 /**
  * El mapa del tesoro completo: portada, ruta (pasos), consejos, valoración
- * (RatingBar) y guardar en el botín.
+ * (RatingBar), guardar en el botín, compartir y, si es propia, editar o hundir.
  */
 class DetalleGuiaActivity : AppCompatActivity() {
 
@@ -97,6 +101,7 @@ class DetalleGuiaActivity : AppCompatActivity() {
         }
         guia = g
         mostrarGuia(g)
+        invalidateOptionsMenu()
     }
 
     private fun mostrarGuia(g: Guia) {
@@ -141,11 +146,85 @@ class DetalleGuiaActivity : AppCompatActivity() {
         g.favorita = !g.favorita
         repositorio.cambiarFavorita(g.id, g.favorita)
         actualizarBotonFavorita(g)
+        invalidateOptionsMenu()
         val mensaje = if (g.favorita) "¡Guardada en tu botín!" else "Sacada de tu botín"
         Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
     }
 
     private fun actualizarBotonFavorita(g: Guia) {
         btnFavorita.text = if (g.favorita) "Sacar de mi botín" else "💰  Guardar en mi botín"
+    }
+
+    // ---------- Menú de la barra superior ----------
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_detalle, menu)
+        return true
+    }
+
+    override fun onPrepareOptionsMenu(menu: Menu): Boolean {
+        guia?.let { g ->
+            // Cofre dorado si está en el botín
+            menu.findItem(R.id.action_favorita)
+                .setIcon(if (g.favorita) R.drawable.ic_cofre_oro else R.drawable.ic_cofre)
+            // Solo se pueden editar o hundir las guías creadas por el usuario
+            menu.findItem(R.id.action_editar).isVisible = g.propia
+            menu.findItem(R.id.action_eliminar).isVisible = g.propia
+        }
+        return super.onPrepareOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        val g = guia ?: return super.onOptionsItemSelected(item)
+        return when (item.itemId) {
+            R.id.action_favorita -> {
+                cambiarFavorita()
+                true
+            }
+            R.id.action_compartir -> {
+                compartir(g)
+                true
+            }
+            R.id.action_editar -> {
+                val intent = Intent(this, CrearGuiaActivity::class.java)
+                intent.putExtra(CrearGuiaActivity.EXTRA_ID_EDITAR, g.id)
+                startActivity(intent)
+                true
+            }
+            R.id.action_eliminar -> {
+                confirmarEliminar(g)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    /** Comparte la guía como texto con otras apps (WhatsApp, correo...). */
+    private fun compartir(g: Guia) {
+        val texto = buildString {
+            append("🗺 ${g.titulo} (${g.juego})\n\n")
+            g.listaPasos().forEach { append("$it\n") }
+            append("\nCompartido desde Good Guides ⚓")
+        }
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, texto)
+        }
+        startActivity(Intent.createChooser(intent, "Compartir mapa"))
+    }
+
+    /** AlertDialog de confirmación antes de borrar la guía. */
+    private fun confirmarEliminar(g: Guia) {
+        AlertDialog.Builder(this)
+            .setTitle("¿Hundir esta guía?")
+            .setMessage("\"${g.titulo}\" se irá al fondo del mar y no se podrá recuperar.")
+            .setPositiveButton("Hundir") { _, _ ->
+                repositorio.eliminar(g.id)
+                ImagenUtils.borrar(g.imagen)
+                Toast.makeText(this, "Guía hundida", Toast.LENGTH_SHORT).show()
+                finish()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 }
