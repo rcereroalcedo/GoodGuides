@@ -2,10 +2,12 @@ package com.example.goodguides.ui
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RatingBar
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.example.goodguides.R
@@ -17,7 +19,8 @@ import com.example.goodguides.util.ajustarABarrasDelSistema
 import com.google.android.material.appbar.MaterialToolbar
 
 /**
- * El mapa del tesoro completo: portada, ruta (pasos) y consejos.
+ * El mapa del tesoro completo: portada, ruta (pasos), consejos, valoración
+ * (RatingBar) y guardar en el botín.
  */
 class DetalleGuiaActivity : AppCompatActivity() {
 
@@ -39,6 +42,8 @@ class DetalleGuiaActivity : AppCompatActivity() {
     private lateinit var tvConsejos: TextView
     private lateinit var llPasos: LinearLayout
     private lateinit var rbMedia: RatingBar
+    private lateinit var rbMiValoracion: RatingBar
+    private lateinit var btnFavorita: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,6 +70,21 @@ class DetalleGuiaActivity : AppCompatActivity() {
         tvConsejos = findViewById(R.id.tvConsejos)
         llPasos = findViewById(R.id.llPasos)
         rbMedia = findViewById(R.id.rbMedia)
+        rbMiValoracion = findViewById(R.id.rbMiValoracion)
+        btnFavorita = findViewById(R.id.btnFavorita)
+
+        // Cuando el usuario valora la guía se guarda en la base de datos
+        rbMiValoracion.setOnRatingBarChangeListener { _, valor, delUsuario ->
+            val g = guia
+            if (delUsuario && g != null) {
+                repositorio.guardarMiValoracion(g.id, valor)
+                g.miValoracion = valor
+                mostrarMedia(g)
+                Toast.makeText(this, "¡Gracias por tu valoración, marinero!", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        btnFavorita.setOnClickListener { cambiarFavorita() }
     }
 
     override fun onResume() {
@@ -105,12 +125,27 @@ class DetalleGuiaActivity : AppCompatActivity() {
             llPasos.addView(fila)
         }
 
+        rbMiValoracion.rating = g.miValoracion
         mostrarMedia(g)
+        actualizarBotonFavorita(g)
     }
 
     private fun mostrarMedia(g: Guia) {
         rbMedia.rating = g.valoracionMostrada()
         val votos = g.numVotos + if (g.miValoracion > 0) 1 else 0
         tvMedia.text = "%.1f (%d votos)".format(g.valoracionMostrada(), votos)
+    }
+
+    private fun cambiarFavorita() {
+        val g = guia ?: return
+        g.favorita = !g.favorita
+        repositorio.cambiarFavorita(g.id, g.favorita)
+        actualizarBotonFavorita(g)
+        val mensaje = if (g.favorita) "¡Guardada en tu botín!" else "Sacada de tu botín"
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun actualizarBotonFavorita(g: Guia) {
+        btnFavorita.text = if (g.favorita) "Sacar de mi botín" else "💰  Guardar en mi botín"
     }
 }
