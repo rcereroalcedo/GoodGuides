@@ -7,7 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.widget.RadioGroup
+import android.widget.Spinner
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -21,7 +24,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 /**
  * El mapa (catálogo): lista todas las guías y permite buscarlas
- * (AutoCompleteTextView).
+ * (AutoCompleteTextView) y filtrarlas (diálogo personalizado).
  */
 class CatalogoFragment : Fragment() {
 
@@ -52,6 +55,7 @@ class CatalogoFragment : Fragment() {
             cargarGuias()
         }
 
+        vista.findViewById<View>(R.id.btnFiltros).setOnClickListener { mostrarDialogoFiltros() }
         vista.findViewById<FloatingActionButton>(R.id.fabCrear).setOnClickListener {
             startActivity(Intent(requireContext(), CrearGuiaActivity::class.java))
         }
@@ -79,12 +83,70 @@ class CatalogoFragment : Fragment() {
     private fun cargarGuias() {
         val resultado = repositorio.obtenerTodas().filter { filtro.cumple(it) }
         adapter.setGuias(resultado)
-        tvResultados.text = "${resultado.size} mapas del tesoro encontrados"
+
+        var texto = "${resultado.size} mapas del tesoro encontrados"
+        if (filtro.hayFiltrosActivos()) texto += " (con filtros)"
+        tvResultados.text = texto
     }
 
     private fun abrirDetalle(guia: Guia) {
         val intent = Intent(requireContext(), DetalleGuiaActivity::class.java)
         intent.putExtra(DetalleGuiaActivity.EXTRA_ID, guia.id)
         startActivity(intent)
+    }
+
+    /** Diálogo personalizado (Custom Dialog) con Spinners y RadioGroup. */
+    private fun mostrarDialogoFiltros() {
+        val vistaDialogo = layoutInflater.inflate(R.layout.dialog_filtros, null)
+        val spPlataforma = vistaDialogo.findViewById<Spinner>(R.id.spPlataforma)
+        val spCategoria = vistaDialogo.findViewById<Spinner>(R.id.spCategoria)
+        val rgDificultad = vistaDialogo.findViewById<RadioGroup>(R.id.rgDificultad)
+
+        // Opciones: "Todas" + las de strings.xml
+        val plataformas = listOf(Filtro.TODAS) + resources.getStringArray(R.array.plataformas)
+        val categorias = listOf(Filtro.TODAS) + resources.getStringArray(R.array.categorias)
+        spPlataforma.adapter = crearAdapterSpinner(plataformas)
+        spCategoria.adapter = crearAdapterSpinner(categorias)
+
+        // Marcamos lo que ya estaba elegido
+        spPlataforma.setSelection(plataformas.indexOf(filtro.plataforma))
+        spCategoria.setSelection(categorias.indexOf(filtro.categoria))
+        rgDificultad.check(idRadioDificultad(filtro.dificultad))
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Filtrar el mapa")
+            .setView(vistaDialogo)
+            .setPositiveButton("Aplicar") { _, _ ->
+                filtro.plataforma = spPlataforma.selectedItem.toString()
+                filtro.categoria = spCategoria.selectedItem.toString()
+                filtro.dificultad = dificultadDeRadio(rgDificultad.checkedRadioButtonId)
+                cargarGuias()
+            }
+            .setNeutralButton("Quitar filtros") { _, _ ->
+                filtro.limpiar()
+                cargarGuias()
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun crearAdapterSpinner(opciones: List<String>): ArrayAdapter<String> {
+        val a = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, opciones)
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        return a
+    }
+
+    private fun idRadioDificultad(dificultad: String) = when (dificultad) {
+        "Fácil" -> R.id.rbFacil
+        "Media" -> R.id.rbMedia
+        "Difícil" -> R.id.rbDificil
+        else -> R.id.rbTodas
+    }
+
+    private fun dificultadDeRadio(idRadio: Int) = when (idRadio) {
+        R.id.rbFacil -> "Fácil"
+        R.id.rbMedia -> "Media"
+        R.id.rbDificil -> "Difícil"
+        else -> Filtro.TODAS
     }
 }
