@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -32,12 +33,17 @@ import com.google.android.material.appbar.MaterialToolbar
 import java.util.Calendar
 
 /**
- * Formulario para trazar (crear) una guía nueva.
+ * Formulario para trazar (crear) una guía nueva o corregir (editar) una propia.
  * Incluye DatePickerDialog, imagen de la galería con permiso y notificación al publicar.
  */
 class CrearGuiaActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_ID_EDITAR = "id_editar"
+    }
+
     private lateinit var repositorio: GuiaRepositorio
+    private var guiaEditando: Guia? = null // null si es una guía nueva
 
     private lateinit var ivPortada: ImageView
     private lateinit var etTitulo: EditText
@@ -100,11 +106,54 @@ class CrearGuiaActivity : AppCompatActivity() {
         ImagenUtils.cargarPortada(ivPortada, null)
         ponerFecha(Calendar.getInstance())
 
-        toolbar.title = "Trazar un mapa nuevo"
+        // ¿Venimos a editar una guía que ya existe?
+        val idEditar = intent.getLongExtra(EXTRA_ID_EDITAR, -1)
+        if (idEditar != -1L) guiaEditando = repositorio.obtenerPorId(idEditar)
+
+        val editando = guiaEditando
+        if (editando != null) {
+            toolbar.title = "Corregir el mapa"
+            btnPublicar.text = "⚓  Guardar cambios"
+            rellenarFormulario(editando)
+        } else {
+            toolbar.title = "Trazar un mapa nuevo"
+        }
 
         findViewById<View>(R.id.btnImagen).setOnClickListener { comprobarPermisoYElegirImagen() }
         btnFecha.setOnClickListener { mostrarDatePicker() }
         btnPublicar.setOnClickListener { publicar() }
+
+        // Si sale con el formulario a medias, le preguntamos antes
+        onBackPressedDispatcher.addCallback(this) {
+            if (hayDatosEscritos()) confirmarSalir() else finish()
+        }
+    }
+
+    private fun rellenarFormulario(g: Guia) {
+        etTitulo.setText(g.titulo)
+        actvJuego.setText(g.juego)
+        seleccionarEnSpinner(spCategoria, R.array.categorias, g.categoria)
+        seleccionarEnSpinner(spPlataforma, R.array.plataformas, g.plataforma)
+        rgDificultad.check(
+            when (g.dificultad) {
+                "Media" -> R.id.rbMedia
+                "Difícil" -> R.id.rbDificil
+                else -> R.id.rbFacil
+            }
+        )
+        etDescripcion.setText(g.descripcion)
+        etPasos.setText(g.pasos)
+        etConsejos.setText(g.consejos)
+        cbSpoilers.isChecked = g.spoilers
+        fecha = g.fecha
+        btnFecha.text = "📅  Fecha: $fecha"
+        rutaImagen = g.imagen
+        ImagenUtils.cargarPortada(ivPortada, rutaImagen)
+    }
+
+    private fun seleccionarEnSpinner(spinner: Spinner, idArray: Int, valor: String) {
+        val posicion = resources.getStringArray(idArray).indexOf(valor)
+        if (posicion >= 0) spinner.setSelection(posicion)
     }
 
     // ---------- Fecha (DatePickerDialog) ----------
@@ -191,7 +240,7 @@ class CrearGuiaActivity : AppCompatActivity() {
         }
         if (!correcto) return
 
-        val guia = Guia()
+        val guia = guiaEditando ?: Guia()
         guia.titulo = titulo
         guia.juego = juego
         guia.categoria = spCategoria.selectedItem.toString()
@@ -204,10 +253,15 @@ class CrearGuiaActivity : AppCompatActivity() {
         guia.fecha = fecha
         guia.imagen = rutaImagen
 
-        guia.autor = PreferenciasManager(this).getUsuario().nombre
-        repositorio.insertar(guia)
-        NotificacionHelper.mostrarGuiaPublicada(this, titulo)
-        Toast.makeText(this, "¡Guía enterrada en el mapa!", Toast.LENGTH_SHORT).show()
+        if (guiaEditando != null) {
+            repositorio.actualizar(guia)
+            Toast.makeText(this, "Mapa corregido", Toast.LENGTH_SHORT).show()
+        } else {
+            guia.autor = PreferenciasManager(this).getUsuario().nombre
+            repositorio.insertar(guia)
+            NotificacionHelper.mostrarGuiaPublicada(this, titulo)
+            Toast.makeText(this, "¡Guía enterrada en el mapa!", Toast.LENGTH_SHORT).show()
+        }
         finish()
     }
 
@@ -215,5 +269,18 @@ class CrearGuiaActivity : AppCompatActivity() {
         R.id.rbMedia -> "Media"
         R.id.rbDificil -> "Difícil"
         else -> "Fácil"
+    }
+
+    private fun hayDatosEscritos() =
+        etTitulo.text.isNotBlank() || etPasos.text.isNotBlank()
+
+    /** AlertDialog para no perder lo escrito sin querer. */
+    private fun confirmarSalir() {
+        AlertDialog.Builder(this)
+            .setTitle("¿Abandonar el barco?")
+            .setMessage("Si sales ahora se perderá lo que has escrito.")
+            .setPositiveButton("Abandonar") { _, _ -> finish() }
+            .setNegativeButton("Seguir escribiendo", null)
+            .show()
     }
 }
