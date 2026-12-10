@@ -23,4 +23,19 @@ data class Guia(
     var favorita: Boolean = false,
     var propia: Boolean = false,  // true si la ha creado el usuario de este móvil
     var spoilers: Boolean = false
-)
+) {
+
+    /** Media de la comunidad teniendo en cuenta también el voto del usuario. */
+    fun valoracionMostrada(): Float {
+        if (miValoracion <= 0f) return valoracionMedia
+        return (valoracionMedia * numVotos + miValoracion) / (numVotos + 1)
+    }
+
+    /** Convierte el texto de pasos (uno por línea) en una lista de Paso. */
+    fun listaPasos(): List<Paso> {
+        return pasos.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .mapIndexed { indice, texto -> Paso(indice + 1, texto) }
+    }
+}
