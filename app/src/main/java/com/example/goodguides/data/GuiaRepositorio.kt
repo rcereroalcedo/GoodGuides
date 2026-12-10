@@ -1,5 +1,6 @@
 package com.example.goodguides.data
 
+import android.content.ContentValues
 import android.content.Context
 import android.database.Cursor
 import com.example.goodguides.model.Guia
@@ -75,5 +76,58 @@ class GuiaRepositorio(context: Context) {
             propia = entero(GuiasDbHelper.PROPIA) == 1,
             spoilers = entero(GuiasDbHelper.SPOILERS) == 1
         )
+    }
+
+    // ---------- Inserciones, cambios y borrados ----------
+
+    /** Guarda una guía nueva creada por el usuario y devuelve su id. */
+    fun insertar(guia: Guia): Long {
+        val valores = guiaAValores(guia)
+        valores.put(GuiasDbHelper.PROPIA, 1)
+        return dbHelper.writableDatabase.insert(GuiasDbHelper.TABLA, null, valores)
+    }
+
+    fun actualizar(guia: Guia) {
+        dbHelper.writableDatabase.update(
+            GuiasDbHelper.TABLA, guiaAValores(guia),
+            "${GuiasDbHelper.ID} = ?", arrayOf(guia.id.toString())
+        )
+    }
+
+    fun eliminar(id: Long) {
+        dbHelper.writableDatabase.delete(
+            GuiasDbHelper.TABLA, "${GuiasDbHelper.ID} = ?", arrayOf(id.toString())
+        )
+    }
+
+    fun cambiarFavorita(id: Long, favorita: Boolean) {
+        val valores = ContentValues()
+        valores.put(GuiasDbHelper.FAVORITA, if (favorita) 1 else 0)
+        dbHelper.writableDatabase.update(
+            GuiasDbHelper.TABLA, valores, "${GuiasDbHelper.ID} = ?", arrayOf(id.toString())
+        )
+    }
+
+    fun guardarMiValoracion(id: Long, valoracion: Float) {
+        val valores = ContentValues()
+        valores.put(GuiasDbHelper.MI_VALORACION, valoracion)
+        dbHelper.writableDatabase.update(
+            GuiasDbHelper.TABLA, valores, "${GuiasDbHelper.ID} = ?", arrayOf(id.toString())
+        )
+    }
+
+    private fun guiaAValores(g: Guia) = ContentValues().apply {
+        put(GuiasDbHelper.TITULO, g.titulo)
+        put(GuiasDbHelper.JUEGO, g.juego)
+        put(GuiasDbHelper.AUTOR, g.autor)
+        put(GuiasDbHelper.CATEGORIA, g.categoria)
+        put(GuiasDbHelper.PLATAFORMA, g.plataforma)
+        put(GuiasDbHelper.DIFICULTAD, g.dificultad)
+        put(GuiasDbHelper.DESCRIPCION, g.descripcion)
+        put(GuiasDbHelper.PASOS, g.pasos)
+        put(GuiasDbHelper.CONSEJOS, g.consejos)
+        put(GuiasDbHelper.IMAGEN, g.imagen)
+        put(GuiasDbHelper.FECHA, g.fecha)
+        put(GuiasDbHelper.SPOILERS, if (g.spoilers) 1 else 0)
     }
 }
