@@ -1,16 +1,23 @@
 package com.example.goodguides
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.example.goodguides.data.PreferenciasManager
 import com.example.goodguides.ui.AjustesActivity
 import com.example.goodguides.ui.CatalogoFragment
 import com.example.goodguides.ui.FavoritosFragment
 import com.example.goodguides.ui.PerfilFragment
+import com.example.goodguides.util.NotificacionHelper
 import com.example.goodguides.util.ajustarABarrasDelSistema
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -22,6 +29,14 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 class MainActivity : AppCompatActivity() {
 
     private lateinit var toolbar: MaterialToolbar
+
+    // Lanzador para pedir el permiso de notificaciones (Android 13+)
+    private val pedirPermisoNotificaciones =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+            if (!concedido) {
+                Toast.makeText(this, "No recibirás avisos al publicar guías", Toast.LENGTH_SHORT).show()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +61,8 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             bottomNav.selectedItemId = R.id.nav_mapa
         }
+
+        pedirPermisoNotificacionesSiHaceFalta()
     }
 
     private fun mostrarFragment(fragment: Fragment, titulo: String) {
@@ -53,6 +70,18 @@ class MainActivity : AppCompatActivity() {
             .replace(R.id.contenedor, fragment)
             .commit()
         toolbar.title = titulo
+    }
+
+    /** Pide el permiso POST_NOTIFICATIONS una sola vez y solo en Android 13 o superior. */
+    private fun pedirPermisoNotificacionesSiHaceFalta() {
+        val prefs = PreferenciasManager(this)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && !NotificacionHelper.tienePermiso(this)
+            && !prefs.permisoNotificacionesPedido()
+        ) {
+            prefs.marcarPermisoNotificacionesPedido()
+            pedirPermisoNotificaciones.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 
     // ---------- Menú de opciones (OptionsMenu) ----------
@@ -68,7 +97,30 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(this, AjustesActivity::class.java))
                 true
             }
+            R.id.action_acerca_de -> {
+                mostrarDialogoTripulacion()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    /** AlertDialog con la información de la app y de la tripulación. */
+    private fun mostrarDialogoTripulacion() {
+        AlertDialog.Builder(this)
+            .setTitle("Good Guides (GG)")
+            .setIcon(R.drawable.ic_cofre_tesoro)
+            .setMessage(
+                "El mapa del tesoro de las guías de videojuegos.\n\n" +
+                        "Proyecto PMDM · 2º DAM · 2026-2027\n\n" +
+                        "La tripulación:\n" +
+                        "⚓ Antonio Gil Cabrera (capitán)\n" +
+                        "⚓ Juan María Aparicio Falcon\n" +
+                        "⚓ Raúl Cerero Alcedo\n" +
+                        "⚓ Nicolás Durán Rodríguez\n" +
+                        "⚓ Álvaro Márquez Serrano"
+            )
+            .setPositiveButton("¡A la mar!", null)
+            .show()
     }
 }
