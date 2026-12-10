@@ -1,5 +1,6 @@
 package com.example.goodguides.ui
 
+import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.ArrayAdapter
@@ -24,6 +25,7 @@ import java.util.Calendar
 
 /**
  * Formulario para trazar (crear) una guía nueva y guardarla en SQLite.
+ * La fecha se elige con un DatePickerDialog.
  */
 class CrearGuiaActivity : AppCompatActivity() {
 
@@ -81,10 +83,26 @@ class CrearGuiaActivity : AppCompatActivity() {
 
         toolbar.title = "Trazar un mapa nuevo"
 
+        btnFecha.setOnClickListener { mostrarDatePicker() }
         btnPublicar.setOnClickListener { publicar() }
     }
 
-    // ---------- Fecha ----------
+    // ---------- Fecha (DatePickerDialog) ----------
+
+    private fun mostrarDatePicker() {
+        val hoy = Calendar.getInstance()
+        val dialogo = DatePickerDialog(
+            this, { _, anio, mes, dia ->
+                val elegida = Calendar.getInstance()
+                elegida.set(anio, mes, dia)
+                ponerFecha(elegida)
+            },
+            hoy.get(Calendar.YEAR), hoy.get(Calendar.MONTH), hoy.get(Calendar.DAY_OF_MONTH)
+        )
+        // No se puede publicar con fecha futura
+        dialogo.datePicker.maxDate = System.currentTimeMillis()
+        dialogo.show()
+    }
 
     private fun ponerFecha(c: Calendar) {
         fecha = "%02d/%02d/%04d".format(
