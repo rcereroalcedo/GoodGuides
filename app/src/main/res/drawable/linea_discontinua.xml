@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Línea discontinua que separa secciones, como la ruta de un mapa -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="line">
+    <stroke
+        android:width="2dp"
+        android:color="@color/rojo_x"
+        android:dashGap="6dp"
+        android:dashWidth="10dp" />
+    <size android:height="4dp" />
+</shape>

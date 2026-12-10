@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un paso de la ruta: moneda de oro con el número + texto -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="6dp">
+
+    <TextView
+        android:id="@+id/tvNumero"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="@drawable/fondo_numero_paso"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:textColor="@color/madera"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvTextoPaso"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:fontFamily="serif" />
+</LinearLayout>
