@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+# Firma del APK: el keystore y el APK firmado no se suben
+*.jks
+*.keystore
+/app/release

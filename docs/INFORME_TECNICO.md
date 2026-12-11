@@ -1,7 +1,7 @@
 # Informe técnico — Good Guides (GG) 🏴‍☠️
 
 **Módulo:** Programación Multimedia y Dispositivos Móviles (PMDM) · 2º CFGS DAM · 2026-2027
-**Equipo:** Antonio Gil Cabrera (líder), Juan María Aparicio Falcon, Raúl Cerero Alcedo, Nicolás Durán Rodríguez y Álvaro Márquez Serrano.
+**Equipo:** Antonio Gil Cabrera (líder), Juan María Aparicio Falcon, Raúl Cerero Alcedo, Nicolás Durán Rodríguez y Álvaro Márquez Serrano. Lo que ha hecho cada uno está en el apartado 10.
 
 ---
 
@@ -412,3 +412,56 @@ tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan
 - Pasar los textos a `strings.xml` para traducir la app a otros idiomas.
 - Migrar SQLite a Room y las pantallas a Jetpack Compose.
 - Fuente pirata descargable (p. ej. *Pirata One* de Google Fonts) para los títulos.
+
+---
+
+## 10. Reparto del trabajo
+
+Sacado de los commits del repositorio en GitHub. Cada uno trabajó en su rama (`rama-antonio`, `rama-juanma`, `rama-raul`,
+`rama-nico`, `rama-alvaro`) y las ramas se unieron en `develop` y después en `main`. En total hay **97 commits y 11 uniones de ramas**.
+
+| Pirata | Usuario en GitHub | Fase 1 | Fase 2 | Total |
+|---|---|---|---|---|
+| Antonio Gil Cabrera (líder) | `mdalycarballo` | 9 | 0 | 9 |
+| Juan María Aparicio Falcon | `JuanAparicioFalcon` y `japariciofalcon` | 10 | 12 | 22 |
+| Raúl Cerero Alcedo | `rcereroalcedo` | 12 | 11 | 23 (+10 uniones) |
+| Nicolás Durán Rodríguez | `nicoduran0` | 13 | 13 | 26 (+2 uniones) |
+| Álvaro Márquez Serrano | `DAM` | 9 | 8 | 17 |
+
+**Fase 1:** la app completa con SQLite. **Fase 2:** logo, portadas y fotos, login con Firebase, guías compartidas, comentarios, pasos hechos, ordenar y rumbo al azar.
+
+### Antonio Gil Cabrera
+
+- Iconos del menú inferior y menús de navegación y de opciones.
+- Preferencias del usuario con SharedPreferences.
+- Clase `GoodGuidesApp`: tema guardado y canal de notificaciones.
+- Pantalla de Ajustes del barco (modo noche y tamaño de letra).
+- Pantalla principal con menú inferior y fragments.
+- Permiso de notificaciones y diálogo de la tripulación.
+- Manifest y primer README.
+
+### Juan María Aparicio Falcon
+
+- Fase 1: data classes `Guia`, `Paso`, `Usuario` y `Filtro`; base de datos SQLite con la tabla `guias` y las 8 guías de ejemplo; repositorio (consultas, insertar, editar, borrar, favoritas y valoración); tests unitarios del modelo y test instrumentado del repositorio.
+- Fase 2: varias fotos por guía; base de datos v2 y v3 (columnas de la nube); guardar en SQLite las guías que llegan de Firestore; data class `Comentario` y `ComentariosNube`; ordenar el mapa con sus tests.
+- También hizo, de la parte de Antonio en la fase 2: las librerías de Firebase en Gradle, las reglas de seguridad de Firestore y el logo en la barra del Mapa.
+
+### Raúl Cerero Alcedo
+
+- Proyecto base de Android Studio.
+- Fase 1: iconos del cofre y la X, diseño de la tarjeta y su adapter, Mapa (lista, buscador con sugerencias, diálogo de filtros) y Mi botín.
+- Fase 2: la X roja para quitar del botín con "Deshacer"; `Sesion` y pantalla de login (entrar, crear cuenta, recuperar contraseña); `NubeGuias` (subir y bajar guías de Firestore); ordenar el mapa y descargar las guías de toda la tripulación.
+- También hizo, de la parte de Antonio en la fase 2: los pasos completados en las preferencias y el README de la fase 2.
+- Integración: unió las ramas en `develop` en las dos fases (10 uniones).
+
+### Nicolás Durán Rodríguez
+
+- Fase 1: commit base común (tema pirata, colores, textos, icono); detalle de la guía (ruta, valoración, guardar en el botín, compartir, editar y hundir); Camarote del capitán (nombre, bitácora, rango y mis mapas); utilidades de portadas que faltaban para que compilara la unión.
+- Fase 2: creó el proyecto de Firebase y subió `google-services.json`; logo "gg" como icono; menú ⋮ legible; en el detalle, fotos del viaje, pasos hechos con progreso y mensajes en botella; correo de la cuenta en el Camarote.
+- También hizo, de la parte de Antonio en la fase 2: el menú con "Rumbo al azar" y "Abandonar el barco", el login obligatorio en la pantalla principal y el manifest.
+- Final: este informe actualizado con las capturas y el arreglo del título al cambiar el modo noche. Unió la rama de Raúl y pasó `develop` a `main`.
+
+### Álvaro Márquez Serrano
+
+- Fase 1: notificación al publicar una guía; formulario de crear y editar guía (DatePickerDialog, portada de la galería con permiso, aviso al salir sin guardar); informe técnico y capturas.
+- Fase 2: portadas y fotos de las guías de ejemplo; cargar imágenes de la app o de la galería; varias fotos por guía al crear; pasar las imágenes a texto para la nube; publicar las guías en Firestore; informe de la fase 2.
