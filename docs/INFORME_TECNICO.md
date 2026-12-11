@@ -15,6 +15,12 @@ Funcionalidades:
 
 | Funcionalidad | Dónde está |
 |---|---|
+| Iniciar sesión o crear una cuenta con correo y contraseña, y recuperar la contraseña | `LoginActivity` (Firebase Authentication) |
+| Guías compartidas: lo que publica un usuario lo ve toda la tripulación en su móvil | `NubeGuias` (Cloud Firestore) + copia local en SQLite |
+| Mensajes en botella: comentarios en cada guía | `ComentariosNube`, `DetalleGuiaActivity` |
+| Marcar los pasos de la ruta como hechos y ver el progreso | `DetalleGuiaActivity` + `PreferenciasManager` |
+| Ordenar el mapa (más recientes, mejor valoradas, de la A a la Z) | `Filtro.ordenar` y diálogo de filtros |
+| Rumbo al azar: abrir una guía cualquiera | Menú ⋮ de `MainActivity` |
 | Catálogo ("Mapa") con portada, juego, autor, categoría y valoración media | `CatalogoFragment` + `GuiaAdapter` |
 | Búsqueda con texto predictivo por nombre del juego | `AutoCompleteTextView` del catálogo |
 | Filtros por plataforma, categoría y dificultad | Diálogo personalizado `dialog_filtros.xml` |
@@ -48,16 +54,21 @@ com.example.goodguides
 ├── MainActivity.kt             → Pantalla principal (Toolbar + BottomNavigation + fragments)
 ├── model/                      → Data classes
 │   ├── Guia.kt
+│   ├── Comentario.kt
 │   ├── Paso.kt
 │   ├── Usuario.kt
 │   └── Filtro.kt
 ├── data/                       → Persistencia
 │   ├── GuiasDbHelper.kt        → SQLiteOpenHelper (crea la tabla y las guías de ejemplo)
 │   ├── GuiaRepositorio.kt      → Consultas, inserciones, cambios y borrados
+│   ├── NubeGuias.kt            → Sube y baja las guías de Cloud Firestore
+│   ├── ComentariosNube.kt      → Mensajes en botella (comentarios) en Firestore
+│   ├── Sesion.kt               → Usuario que ha iniciado sesión (Firebase Authentication)
 │   └── PreferenciasManager.kt  → SharedPreferences (perfil y ajustes)
 ├── adapter/
 │   └── GuiaAdapter.kt          → RecyclerView.Adapter de las tarjetas de guía
 ├── ui/                         → Pantallas
+│   ├── LoginActivity.kt
 │   ├── CatalogoFragment.kt
 │   ├── FavoritosFragment.kt
 │   ├── PerfilFragment.kt
@@ -66,7 +77,7 @@ com.example.goodguides
 │   └── AjustesActivity.kt
 └── util/
     ├── BarrasSistema.kt        → Extensión View.ajustarABarrasDelSistema() (edge-to-edge)
-    ├── ImagenUtils.kt          → Copia y carga de portadas
+    ├── ImagenUtils.kt          → Copia, carga y paso a texto (Base64) de las imágenes
     └── NotificacionHelper.kt   → Canal y notificación "guía publicada"
 ```
 
@@ -225,11 +236,12 @@ flowchart LR
 
 ## 4. Persistencia de datos (RA2.f)
 
-Usamos **tres formas de guardar datos**, cada una para lo que mejor encaja:
+Usamos **cuatro formas de guardar datos**, cada una para lo que mejor encaja:
 
 1. **SQLite** (`GuiasDbHelper` + `GuiaRepositorio`): base de datos `goodguides.db` con la tabla `guias`.
    Guarda las guías (las de ejemplo y las creadas por el usuario), si están en el botín y la valoración del usuario.
    La primera vez que se abre la app se insertan 8 guías de ejemplo.
+   Desde la versión 3 de la base de datos, SQLite es también la **copia local** de las guías de la nube.
 
    | Columna | Tipo | Descripción |
    |---|---|---|
@@ -243,10 +255,19 @@ Usamos **tres formas de guardar datos**, cada una para lo que mejor encaja:
    | valoracion, votos | REAL, INTEGER | Valoración media de la comunidad |
    | mi_valoracion | REAL | Valoración del usuario (0 = sin valorar) |
    | favorita, propia, spoilers | INTEGER (0/1) | Booleanos |
+   | remoto_id | TEXT | Id del documento en Firestore ("" = guía de ejemplo) |
+   | autor_uid | TEXT | Usuario de Firebase que la creó |
+   | actualizado | INTEGER | Última vez que se subió (ms); sirve para no descargarla dos veces |
 
-2. **SharedPreferences** (`PreferenciasManager`): nombre de pirata, modo noche, tamaño de texto y si ya se pidió el permiso de notificaciones.
+2. **SharedPreferences** (`PreferenciasManager`): nombre de pirata, modo noche, tamaño de texto, los pasos marcados como hechos y si ya se pidió el permiso de notificaciones.
 
 3. **Ficheros internos** (`ImagenUtils`): las imágenes elegidas de la galería (portada y fotos) se copian a `filesDir` para que la portada siga existiendo aunque el usuario borre la foto original.
+
+4. **Firebase** (en internet):
+   - **Authentication**: cuentas de usuario con correo y contraseña. Firebase recuerda la sesión.
+   - **Cloud Firestore**: colección `guias` (una por documento, con las imágenes pasadas a texto Base64 y reducidas a 800 px) y colección `comentarios`.
+   - Flujo: al publicar, editar o hundir una guía se guarda primero en SQLite y después se sube (`NubeGuias.subir` / `borrar`). Al abrir el Mapa se bajan las guías de todos (`NubeGuias.descargar`) y se guardan en SQLite. Las pantallas leen siempre de SQLite, así que la app funciona sin conexión con la última copia, y Firestore sube los cambios pendientes cuando vuelve internet.
+   - Reglas de seguridad (`docs/firestore.rules`): solo usuarios con sesión pueden leer, y cada uno solo puede cambiar o borrar sus propias guías y comentarios.
 
 Todos los datos se mantienen al cerrar y volver a abrir la app.
 
@@ -258,6 +279,7 @@ Todos los datos se mantienen al cerrar y volver a abrir la app.
 |---|---|---|
 | `READ_MEDIA_IMAGES` (Android 13+) / `READ_EXTERNAL_STORAGE` (Android 12 o menos) | Elegir una imagen de la galería como portada de la guía | Al pulsar "Añadir portada desde la galería" en `CrearGuiaActivity`. Si se deniega se muestra un `AlertDialog` ("Sin catalejo no hay portada") explicando cómo activarlo |
 | `POST_NOTIFICATIONS` (Android 13+) | Avisar con una notificación cuando se publica una guía | Una sola vez al abrir la app (`MainActivity`). Si se deniega la app funciona igual, solo sin avisos |
+| `INTERNET` | Conectar con Firebase (login, guías compartidas y comentarios) | No se pide: es un permiso normal, lo añade la librería de Firebase al manifest |
 
 Se piden en tiempo de ejecución con `registerForActivityResult(ActivityResultContracts.RequestPermission())`.
 
@@ -267,7 +289,7 @@ Se piden en tiempo de ejecución con `registerForActivityResult(ActivityResultCo
 
 **Pruebas automáticas:**
 
-- `ModeloTest` (pruebas unitarias, se ejecutan en el PC): separación de pasos, cálculo de valoración, filtros y rangos.
+- `ModeloTest` (pruebas unitarias, se ejecutan en el PC): separación de pasos, cálculo de valoración, filtros, orden del mapa y rangos.
 - `GuiaRepositorioTest` (prueba instrumentada, se ejecuta en el emulador): insertar, leer, marcar favorita y borrar en SQLite.
 
 **Pruebas manuales en emuladores** (capturas en `docs/capturas/`):
@@ -278,7 +300,7 @@ Se piden en tiempo de ejecución con `registerForActivityResult(ActivityResultCo
 | _Segundo emulador (p. ej. Pixel Tablet o Small Phone)_ | _tamaño · API_ | _capturas_ |
 | _Dispositivo real (si es posible)_ | _modelo · versión_ | _capturas_ |
 
-Casos probados: navegación entre pestañas, búsqueda y filtros, ver detalle, valorar, guardar en el botín, compartir,
+Casos probados: crear cuenta, entrar, recuperar contraseña, cerrar sesión, guía publicada en un móvil que aparece en otro, comentarios, pasos hechos, ordenar, rumbo al azar, Casos probados: navegación entre pestañas, búsqueda y filtros, ver detalle, valorar, guardar en el botín, compartir,
 crear guía con y sin portada, editar, hundir, permisos concedidos/denegados, modo noche,
 tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan.
 
@@ -301,14 +323,17 @@ tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan
 - **Logo cortado en la pantalla de carga:** Android recorta el icono en un círculo; le dimos más margen (31dp) dentro del icono adaptable.
 - **La X de favoritas no hacía nada:** ahora la tarjeta recibe una segunda función (`alQuitarFavorita`) y muestra un Snackbar con "Deshacer".
 - **Varias fotos por guía:** se guardan en una sola columna de texto (una ruta por línea) para no complicar la base de datos, y subimos la versión de la BD a 2.
+- **Versión de Kotlin de Firebase:** la última versión de Firebase está compilada con un Kotlin más nuevo que el del proyecto y no compilaba. Usamos la BoM 34.19.0.
+- **Imágenes en Firestore:** Firebase Storage ya no es gratis, así que las imágenes se reducen y se guardan como texto Base64 dentro de la guía (máximo 1 MB por documento).
+- **Sin conexión:** si Firestore no responde, la app sigue con la copia de SQLite; solo se borran guías locales cuando la respuesta viene del servidor, no de la caché.
 - **Diálogos blancos que rompían el estilo:** creamos el tema `GG.Dialogo` para que todos tengan fondo de pergamino.
 - _(Añadid aquí las vuestras)_
 
 ## 9. Mejoras futuras
 
-- Base de datos en la nube (Firebase) para compartir guías de verdad entre usuarios.
-- Inicio de sesión y perfiles públicos.
-- Comentarios en las guías.
+- Perfiles públicos de cada pirata y seguir a otros usuarios.
+- Valoraciones compartidas en la nube (ahora la valoración de cada usuario es local).
+- Avisos (notificaciones push) cuando alguien comenta tu guía.
 - Hacer fotos con la cámara además de elegirlas de la galería.
 - Pasar los textos a `strings.xml` para traducir la app a otros idiomas.
 - Migrar SQLite a Room y las pantallas a Jetpack Compose.
