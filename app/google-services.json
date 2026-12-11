@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "706337598159",
+    "project_id": "goodguides",
+    "storage_bucket": "goodguides.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:706337598159:android:fc4876e4459eee3cbfa5ba",
+        "android_client_info": {
+          "package_name": "com.example.goodguides"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDzUZ1Xb53enqtkAP6wZco_Jdg6-dBF2KA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
