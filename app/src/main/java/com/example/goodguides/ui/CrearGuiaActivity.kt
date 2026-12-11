@@ -13,6 +13,7 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.Spinner
 import android.widget.Toast
@@ -58,16 +59,23 @@ class CrearGuiaActivity : AppCompatActivity() {
     private lateinit var btnFecha: Button
 
     private var rutaImagen: String? = null
+    private val fotos = mutableListOf<String>() // Fotos extra de la ruta
+    private var quiereFotos = false             // true: el usuario pulsó "Añadir fotos"
+    private lateinit var llFotos: LinearLayout
     private var fecha = ""
 
     // 1) Abre la galería y devuelve la imagen elegida
     private val elegirImagen =
         registerForActivityResult(ActivityResultContracts.GetContent()) { uri -> imagenElegida(uri) }
 
-    // 2) Pide el permiso para leer imágenes
+    // 2) Abre la galería para elegir varias fotos de la ruta
+    private val elegirFotos =
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris -> fotosElegidas(uris) }
+
+    // 3) Pide el permiso para leer imágenes
     private val pedirPermisoImagenes =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
-            if (concedido) elegirImagen.launch("image/*") else mostrarDialogoPermisoDenegado()
+            if (concedido) abrirGaleria() else mostrarDialogoPermisoDenegado()
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,6 +101,7 @@ class CrearGuiaActivity : AppCompatActivity() {
         etConsejos = findViewById(R.id.etConsejos)
         cbSpoilers = findViewById(R.id.cbSpoilers)
         btnFecha = findViewById(R.id.btnFecha)
+        llFotos = findViewById(R.id.llFotos)
         val btnPublicar = findViewById<Button>(R.id.btnPublicar)
 
         // Sugerencias con los juegos que ya hay en la app
@@ -119,7 +128,8 @@ class CrearGuiaActivity : AppCompatActivity() {
             toolbar.title = "Trazar un mapa nuevo"
         }
 
-        findViewById<View>(R.id.btnImagen).setOnClickListener { comprobarPermisoYElegirImagen() }
+        findViewById<View>(R.id.btnImagen).setOnClickListener { comprobarPermisoYAbrir(paraFotos = false) }
+        findViewById<View>(R.id.btnFotos).setOnClickListener { comprobarPermisoYAbrir(paraFotos = true) }
         btnFecha.setOnClickListener { mostrarDatePicker() }
         btnPublicar.setOnClickListener { publicar() }
 
@@ -149,6 +159,8 @@ class CrearGuiaActivity : AppCompatActivity() {
         btnFecha.text = "📅  Fecha: $fecha"
         rutaImagen = g.imagen
         ImagenUtils.cargarPortada(ivPortada, rutaImagen)
+        fotos.addAll(g.listaFotos())
+        mostrarFotos()
     }
 
     private fun seleccionarEnSpinner(spinner: Spinner, idArray: Int, valor: String) {
@@ -187,12 +199,17 @@ class CrearGuiaActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Manifest.permission.READ_MEDIA_IMAGES
         else Manifest.permission.READ_EXTERNAL_STORAGE
 
-    private fun comprobarPermisoYElegirImagen() {
+    private fun comprobarPermisoYAbrir(paraFotos: Boolean) {
+        quiereFotos = paraFotos
         if (ContextCompat.checkSelfPermission(this, permisoImagenes()) == PackageManager.PERMISSION_GRANTED) {
-            elegirImagen.launch("image/*")
+            abrirGaleria()
         } else {
             pedirPermisoImagenes.launch(permisoImagenes())
         }
+    }
+
+    private fun abrirGaleria() {
+        if (quiereFotos) elegirFotos.launch("image/*") else elegirImagen.launch("image/*")
     }
 
     private fun imagenElegida(uri: Uri?) {
@@ -204,6 +221,38 @@ class CrearGuiaActivity : AppCompatActivity() {
         }
         rutaImagen = ruta
         ImagenUtils.cargarPortada(ivPortada, ruta)
+    }
+
+    private fun fotosElegidas(uris: List<Uri>) {
+        for (uri in uris) {
+            ImagenUtils.copiarAMemoriaInterna(this, uri)?.let { fotos.add(it) }
+        }
+        mostrarFotos()
+    }
+
+    /** Miniaturas de las fotos elegidas; al pulsar una se pregunta si quitarla. */
+    private fun mostrarFotos() {
+        llFotos.removeAllViews()
+        val densidad = resources.displayMetrics.density
+        for (foto in fotos) {
+            val iv = ImageView(this)
+            val params = LinearLayout.LayoutParams((120 * densidad).toInt(), (80 * densidad).toInt())
+            params.setMargins(0, (8 * densidad).toInt(), (8 * densidad).toInt(), 0)
+            iv.layoutParams = params
+            iv.setBackgroundResource(R.drawable.fondo_portada)
+            ImagenUtils.cargarPortada(iv, foto)
+            iv.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("¿Tirar esta foto por la borda?")
+                    .setPositiveButton("Quitar") { _, _ ->
+                        fotos.remove(foto)
+                        mostrarFotos()
+                    }
+                    .setNegativeButton("Cancelar", null)
+                    .show()
+            }
+            llFotos.addView(iv)
+        }
     }
 
     private fun mostrarDialogoPermisoDenegado() {
@@ -252,6 +301,7 @@ class CrearGuiaActivity : AppCompatActivity() {
         guia.spoilers = cbSpoilers.isChecked
         guia.fecha = fecha
         guia.imagen = rutaImagen
+        guia.fotos = fotos.joinToString("\n")
 
         if (guiaEditando != null) {
             repositorio.actualizar(guia)
