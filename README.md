@@ -14,7 +14,7 @@ Lo que ha hecho cada uno, sacado de los commits de GitHub (97 commits y 11 union
 | Juan María Aparicio Falcon | `JuanAparicioFalcon` y `japariciofalcon` | 22 | Data classes (Guia, Paso, Usuario, Filtro, Comentario), base de datos SQLite (versiones 1, 2 y 3) con las guías de ejemplo, repositorio, comentarios en Firestore, ordenar el mapa y los tests. También las librerías de Firebase, las reglas de seguridad y el logo en la barra del Mapa |
 | Raúl Cerero Alcedo | `rcereroalcedo` | 23 + 10 uniones | Proyecto base, tarjetas de guía, Mapa con buscador, filtros y orden, Mi botín y la X para quitar del botín, sesión y pantalla de login, subir y bajar guías de Firestore, pasos completados en las preferencias y README de la fase 2. Unió casi todas las ramas en `develop` |
 | Nicolás Durán Rodríguez | `nicoduran0` | 26 + 2 uniones | Base común (tema pirata, colores, textos), logo e icono, detalle de la guía (ruta, valoración, botín, compartir, editar, hundir, fotos, pasos hechos y mensajes en botella), Camarote del capitán, proyecto de Firebase, login obligatorio y menú de cerrar sesión y rumbo al azar, informe y capturas finales. Unió la última rama y pasó `develop` a `main` |
-| Álvaro Márquez Serrano | `DAM` | 17 | Crear y editar guía (fecha, portada y varias fotos de la galería con permiso), notificación al publicar, portadas y fotos de las guías de ejemplo, imágenes para la nube (Base64), publicar en Firestore, informe técnico y capturas |
+| Álvaro Márquez Serrano | `alvaro562` | 17 | Crear y editar guía (fecha, portada y varias fotos de la galería con permiso), notificación al publicar, portadas y fotos de las guías de ejemplo, imágenes para la nube (Base64), publicar en Firestore, informe técnico y capturas |
 
 ## Tecnología
 
