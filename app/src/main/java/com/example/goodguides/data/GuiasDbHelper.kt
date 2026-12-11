@@ -8,13 +8,14 @@ import android.database.sqlite.SQLiteOpenHelper
 /**
  * Crea la base de datos SQLite "goodguides.db" con la tabla "guias".
  * La primera vez que se abre la app se rellena con guías de ejemplo.
+ * Las guías de los usuarios vienen de Firestore y se guardan aquí como copia local.
  */
 class GuiasDbHelper(context: Context) :
     SQLiteOpenHelper(context, NOMBRE_BD, null, VERSION_BD) {
 
     companion object {
         private const val NOMBRE_BD = "goodguides.db"
-        private const val VERSION_BD = 2 // 2: añadidas las fotos
+        private const val VERSION_BD = 3 // 2: añadidas las fotos · 3: datos de la nube (Firebase)
 
         // Tabla y columnas
         const val TABLA = "guias"
@@ -37,6 +38,11 @@ class GuiasDbHelper(context: Context) :
         const val FAVORITA = "favorita"
         const val PROPIA = "propia"
         const val SPOILERS = "spoilers"
+
+        // Columnas para sincronizar con Firestore
+        const val REMOTO_ID = "remoto_id"
+        const val AUTOR_UID = "autor_uid"
+        const val ACTUALIZADO = "actualizado"
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -60,7 +66,10 @@ class GuiasDbHelper(context: Context) :
                     "$MI_VALORACION REAL DEFAULT 0, " +
                     "$FAVORITA INTEGER DEFAULT 0, " +
                     "$PROPIA INTEGER DEFAULT 0, " +
-                    "$SPOILERS INTEGER DEFAULT 0)"
+                    "$SPOILERS INTEGER DEFAULT 0, " +
+                    "$REMOTO_ID TEXT DEFAULT '', " +
+                    "$AUTOR_UID TEXT DEFAULT '', " +
+                    "$ACTUALIZADO INTEGER DEFAULT 0)"
         )
         insertarGuiasDeEjemplo(db)
     }
