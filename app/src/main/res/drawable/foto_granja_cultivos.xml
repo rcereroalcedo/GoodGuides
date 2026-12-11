@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foto: chirivías listas y la regadera -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="180">
+                <item android:offset="0" android:color="#FFBFE6F5" />
+                <item android:offset="1" android:color="#FFF6E7B0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF8A5A2B" android:pathData="M0,90 L320,84 L320,180 L0,180 Z" />
+    <path android:fillColor="#FFF6EFD8" android:pathData="M40,120 q-10,30 0,44 q10,-14 0,-44z" />
+    <path android:fillColor="#FF4E9A3A" android:pathData="M40,122 q-16,-24 -6,-36 q4,16 6,36z M40,122 q16,-24 6,-36 q-4,16 -6,36z M40,122 l0,-34" />
+    <path android:fillColor="#FFF6EFD8" android:pathData="M110,120 q-10,30 0,44 q10,-14 0,-44z" />
+    <path android:fillColor="#FF4E9A3A" android:pathData="M110,122 q-16,-24 -6,-36 q4,16 6,36z M110,122 q16,-24 6,-36 q-4,16 -6,36z M110,122 l0,-34" />
+    <path android:fillColor="#FFF6EFD8" android:pathData="M180,120 q-10,30 0,44 q10,-14 0,-44z" />
+    <path android:fillColor="#FF4E9A3A" android:pathData="M180,122 q-16,-24 -6,-36 q4,16 6,36z M180,122 q16,-24 6,-36 q-4,16 -6,36z M180,122 l0,-34" />
+    <path android:fillColor="#FFF6EFD8" android:pathData="M250,120 q-10,30 0,44 q10,-14 0,-44z" />
+    <path android:fillColor="#FF4E9A3A" android:pathData="M250,122 q-16,-24 -6,-36 q4,16 6,36z M250,122 q16,-24 6,-36 q-4,16 -6,36z M250,122 l0,-34" />
+    <path android:fillColor="#FF7D8C99" android:pathData="M262,70 h40 v34 h-40z" />
+    <path android:strokeColor="#FF7D8C99" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M262,78 L238,62" />
+    <path android:fillColor="#FF9FD8F5" android:fillAlpha="0.8" android:pathData="M232,58 l-8,10 M228,54 l-12,6 M236,56 l-4,12" />
+    <path android:strokeColor="#FF5D6C78" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M270,70 q12,-20 24,0" />
+</vector>

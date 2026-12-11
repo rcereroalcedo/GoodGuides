@@ -36,6 +36,7 @@
         <item name="titleTextColor">@color/oro</item>
         <item name="titleTextAppearance">@style/GG.Toolbar.Titulo</item>
         <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+        <item name="popupTheme">@style/GG.Popup</item>
     </style>
 
     <style name="GG.Toolbar.Titulo" parent="TextAppearance.Material3.TitleLarge">
@@ -85,5 +86,13 @@
         <item name="strokeColor">@color/tinta_suave</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
         <item name="android:fontFamily">serif</item>
+    </style>
+    <!-- Desplegable del menú ⋮: pergamino con letra de tinta -->
+    <style name="GG.Popup" parent="ThemeOverlay.Material3.Light">
+        <item name="colorSurface">@color/pergamino_claro</item>
+        <item name="colorSurfaceContainer">@color/pergamino_claro</item>
+        <item name="colorOnSurface">@color/tinta</item>
+        <item name="android:textColorPrimary">@color/tinta</item>
+        <item name="android:colorBackground">@color/pergamino_claro</item>
     </style>
 </resources>

@@ -1,0 +1,15 @@
+<!-- Rosa de los vientos para decorar las pantallas vacías -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12,1.5a10.5,10.5 0,1 0,0.001 0"
+        android:strokeWidth="0.8"
+        android:strokeColor="@color/tinta_suave" />
+    <path android:fillColor="@color/tinta_suave" android:pathData="M12,4L13,11 20,12 13,13 12,20 11,13 4,12 11,11Z" />
+    <path android:fillColor="@color/tinta" android:pathData="M12,2L13.8,10.2 22,12 13.8,13.8 12,22 10.2,13.8 2,12 10.2,10.2Z" android:fillAlpha="0.85" />
+    <path android:fillColor="@color/rojo_x" android:pathData="M12,2L13.8,10.2 12,12 10.2,10.2Z" />
+    <path android:fillColor="@color/oro" android:pathData="M12,10.8a1.2,1.2 0,1 0,0.001 0" />
+</vector>

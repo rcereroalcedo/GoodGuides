@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Menú inferior (BottomNavigationView) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_mapa"
+        android:icon="@drawable/ic_mapa"
+        android:title="Mapa" />
+    <item
+        android:id="@+id/nav_botin"
+        android:icon="@drawable/ic_cofre"
+        android:title="Mi botín" />
+    <item
+        android:id="@+id/nav_capitan"
+        android:icon="@drawable/ic_capitan"
+        android:title="Capitán" />
+</menu>

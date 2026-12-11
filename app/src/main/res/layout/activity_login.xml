@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Subir a bordo: iniciar sesión o crear una cuenta (Firebase Authentication) -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/fondo_pergamino"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <ImageView
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_marginTop="24dp"
+            android:contentDescription="Good Guides"
+            android:src="@drawable/logo_gg" />
+
+        <TextView
+            android:id="@+id/tvTituloLogin"
+            style="@style/GG.Titulo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="¡Sube a bordo, marinero!"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/tvSubtituloLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="Entra para ver y compartir los mapas de toda la tripulación"
+            android:textColor="@color/tinta_suave" />
+
+        <!-- Solo se ve al crear una cuenta nueva -->
+        <EditText
+            android:id="@+id/etNombreLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="serif"
+            android:hint="Tu nombre de pirata"
+            android:inputType="textPersonName"
+            android:maxLength="20"
+            android:visibility="gone" />
+
+        <EditText
+            android:id="@+id/etCorreo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:autofillHints="emailAddress"
+            android:fontFamily="serif"
+            android:hint="Correo electrónico"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:id="@+id/etContrasena"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:autofillHints="password"
+            android:fontFamily="serif"
+            android:hint="Contraseña (mínimo 6 caracteres)"
+            android:inputType="textPassword" />
+
+        <Button
+            android:id="@+id/btnEntrar"
+            style="@style/GG.Boton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:paddingVertical="12dp"
+            android:text="⚓  Entrar" />
+
+        <ProgressBar
+            android:id="@+id/pbLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:indeterminateTint="@color/oro"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btnCambiarModo"
+            style="@style/GG.BotonBorde"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="¿Nuevo en el barco? Crea tu cuenta" />
+
+        <TextView
+            android:id="@+id/tvOlvido"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:fontFamily="serif"
+            android:padding="8dp"
+            android:text="¿Has olvidado la contraseña?"
+            android:textColor="@color/rojo_x" />
+    </LinearLayout>
+</ScrollView>

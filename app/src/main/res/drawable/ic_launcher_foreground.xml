@@ -1,20 +1,6 @@
-<!-- Icono de la app: cofre del tesoro (se cambiará por el logo oficial) -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <group
-        android:scaleX="2.4"
-        android:scaleY="2.4"
-        android:translateX="25.2"
-        android:translateY="25.2">
-        <path android:fillColor="#FF8D5A2B" android:pathData="M3,10C3,6.5 6.5,4 12,4S21,6.5 21,10Z" />
-        <path android:fillColor="#FF6D4321" android:pathData="M3,10H21V19a1,1 0,0 1,-1 1H4a1,1 0,0 1,-1 -1Z" />
-        <path android:fillColor="#FFD4A437" android:pathData="M3,9.4H21V10.8H3Z" />
-        <path android:fillColor="#FFD4A437" android:pathData="M5.5,6.6H7V20H5.5Z" />
-        <path android:fillColor="#FFD4A437" android:pathData="M17,6.6H18.5V20H17Z" />
-        <path android:fillColor="#FFF3D27A" android:pathData="M10.5,9H13.5V13H10.5Z" />
-        <path android:fillColor="#FF3B2A1A" android:pathData="M11.6,10.3H12.4V11.9H11.6Z" />
-    </group>
-</vector>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icono de la app: el logo del cofre "gg" dentro del círculo seguro del icono adaptable
+     (31dp de margen para que no se corte ni en el icono redondo ni en la pantalla de carga) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/logo_gg"
+    android:inset="31dp" />
