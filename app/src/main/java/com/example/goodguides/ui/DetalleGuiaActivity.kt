@@ -45,6 +45,8 @@ class DetalleGuiaActivity : AppCompatActivity() {
     private lateinit var tvDescripcion: TextView
     private lateinit var tvConsejos: TextView
     private lateinit var llPasos: LinearLayout
+    private lateinit var llFotos: LinearLayout
+    private lateinit var llSeccionFotos: LinearLayout
     private lateinit var rbMedia: RatingBar
     private lateinit var rbMiValoracion: RatingBar
     private lateinit var btnFavorita: Button
@@ -73,6 +75,8 @@ class DetalleGuiaActivity : AppCompatActivity() {
         tvDescripcion = findViewById(R.id.tvDescripcion)
         tvConsejos = findViewById(R.id.tvConsejos)
         llPasos = findViewById(R.id.llPasos)
+        llFotos = findViewById(R.id.llFotos)
+        llSeccionFotos = findViewById(R.id.llSeccionFotos)
         rbMedia = findViewById(R.id.rbMedia)
         rbMiValoracion = findViewById(R.id.rbMiValoracion)
         btnFavorita = findViewById(R.id.btnFavorita)
@@ -130,9 +134,42 @@ class DetalleGuiaActivity : AppCompatActivity() {
             llPasos.addView(fila)
         }
 
+        mostrarFotos(g)
+
         rbMiValoracion.rating = g.miValoracion
         mostrarMedia(g)
         actualizarBotonFavorita(g)
+    }
+
+    /** Una miniatura por foto; al pulsarla se ve en grande en un diálogo. */
+    private fun mostrarFotos(g: Guia) {
+        val fotos = g.listaFotos()
+        llSeccionFotos.visibility = if (fotos.isEmpty()) View.GONE else View.VISIBLE
+        llFotos.removeAllViews()
+        val densidad = resources.displayMetrics.density
+        for (foto in fotos) {
+            val iv = ImageView(this)
+            val params = LinearLayout.LayoutParams((220 * densidad).toInt(), (130 * densidad).toInt())
+            params.marginEnd = (10 * densidad).toInt()
+            iv.layoutParams = params
+            iv.setBackgroundResource(R.drawable.fondo_portada)
+            ImagenUtils.cargarPortada(iv, foto)
+            iv.setOnClickListener { verFotoEnGrande(foto) }
+            llFotos.addView(iv)
+        }
+    }
+
+    private fun verFotoEnGrande(foto: String) {
+        val iv = ImageView(this)
+        iv.adjustViewBounds = true
+        ImagenUtils.cargarPortada(iv, foto)
+        iv.scaleType = ImageView.ScaleType.FIT_CENTER
+        val margen = (16 * resources.displayMetrics.density).toInt()
+        iv.setPadding(margen, margen, margen, 0)
+        AlertDialog.Builder(this)
+            .setView(iv)
+            .setPositiveButton("Cerrar", null)
+            .show()
     }
 
     private fun mostrarMedia(g: Guia) {
@@ -221,6 +258,7 @@ class DetalleGuiaActivity : AppCompatActivity() {
             .setPositiveButton("Hundir") { _, _ ->
                 repositorio.eliminar(g.id)
                 ImagenUtils.borrar(g.imagen)
+                g.listaFotos().forEach { ImagenUtils.borrar(it) }
                 Toast.makeText(this, "Guía hundida", Toast.LENGTH_SHORT).show()
                 finish()
             }

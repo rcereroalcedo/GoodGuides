@@ -133,6 +133,40 @@
                 android:layout_marginTop="6dp"
                 android:orientation="vertical" />
 
+            <!-- Fotos del viaje: solo se ve si la guía tiene fotos -->
+            <LinearLayout
+                android:id="@+id/llSeccionFotos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/GG.Seccion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Fotos del viaje" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:background="@drawable/linea_discontinua" />
+
+                <!-- Se añade por código un ImageView por foto; se pueden pulsar para verlas en grande -->
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/llFotos"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+            </LinearLayout>
+
             <TextView
                 style="@style/GG.Seccion"
                 android:layout_width="wrap_content"
