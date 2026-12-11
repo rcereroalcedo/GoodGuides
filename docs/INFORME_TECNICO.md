@@ -41,7 +41,7 @@ paquete `com.example.goodguides`). Sobre ella hemos:
 - Cambiado el nombre de la app, el icono (nuestro logo: un cofre con las letras "gg", también en la barra del Mapa), los colores y el tema (claro "pergamino" y oscuro "noche en alta mar").
 - Convertido `MainActivity` en el contenedor de la app con `MaterialToolbar`, `BottomNavigationView` y 3 fragments.
 - Reutilizado el código *edge-to-edge* de la plantilla en una función de extensión (`ajustarABarrasDelSistema`) para todas las pantallas.
-- Añadido una clase `Application` (`GoodGuidesApp`), 3 activities más y la organización en paquetes.
+- Añadido una clase `Application` (`GoodGuidesApp`), 4 activities más (entre ellas el login) y la organización en paquetes.
 - Sustituido los tests de ejemplo por tests propios.
 
 ---
@@ -102,6 +102,7 @@ classDiagram
         +String pasos
         +String consejos
         +String? imagen
+        +String fotos
         +String fecha
         +Float valoracionMedia
         +Int numVotos
@@ -109,8 +110,12 @@ classDiagram
         +Boolean favorita
         +Boolean propia
         +Boolean spoilers
+        +String remotoId
+        +String autorUid
+        +Long actualizado
         +valoracionMostrada() Float
         +listaPasos() List~Paso~
+        +listaFotos() List~String~
     }
     class Paso {
         <<data class>>
@@ -130,7 +135,9 @@ classDiagram
         +String plataforma
         +String categoria
         +String dificultad
+        +String orden
         +cumple(Guia) Boolean
+        +ordenar(List~Guia~) List~Guia~
         +hayFiltrosActivos() Boolean
         +limpiar()
     }
@@ -149,15 +156,48 @@ classDiagram
         +eliminar(Long)
         +cambiarFavorita(Long, Boolean)
         +guardarMiValoracion(Long, Float)
+        +guardarDeLaNube(Guia)
+        +eliminarLasQueNoEstan(Set~String~) List~Guia~
+        +marcarPropias(String)
     }
     class PreferenciasManager {
         +getUsuario() Usuario
         +guardarNombre(String)
         +guardarModoOscuro(Boolean)
         +guardarTamanoTexto(Int)
+        +pasoHecho(String, Int) Boolean
+        +marcarPaso(String, Int, Boolean)
     }
     class GuiaAdapter {
         +setGuias(List~Guia~)
+    }
+    class Comentario {
+        <<data class>>
+        +String autor
+        +String autorUid
+        +String texto
+        +Long fecha
+        +fechaTexto() String
+    }
+    class Sesion {
+        <<object>>
+        +haySesion() Boolean
+        +uid() String
+        +correo() String
+        +nombre() String
+        +cambiarNombre(String)
+        +cerrar()
+    }
+    class NubeGuias {
+        <<object>>
+        +subir(Context, Guia)
+        +borrar(Guia)
+        +descargar(Context, alTerminar)
+    }
+    class ComentariosNube {
+        <<object>>
+        +cargar(Guia, alTerminar)
+        +enviar(Guia, String) Comentario
     }
 
     Guia "1" --> "*" Paso : listaPasos()
@@ -175,6 +215,18 @@ classDiagram
     DetalleGuiaActivity --> GuiaRepositorio
     CrearGuiaActivity --> GuiaRepositorio
     AjustesActivity --> PreferenciasManager
+    NubeGuias --> GuiaRepositorio : copia local
+    NubeGuias ..> Sesion : autorUid
+    ComentariosNube ..> Comentario
+    ComentariosNube ..> Sesion
+    LoginActivity --> Sesion
+    MainActivity --> Sesion
+    CatalogoFragment --> NubeGuias : descargar
+    CrearGuiaActivity --> NubeGuias : subir
+    DetalleGuiaActivity --> NubeGuias : borrar
+    DetalleGuiaActivity --> ComentariosNube
+    DetalleGuiaActivity --> PreferenciasManager : pasos hechos
+    PerfilFragment --> Sesion
 ```
 
 ---
@@ -206,12 +258,18 @@ iconos son *vector drawables*, así que se ven nítidos en cualquier pantalla.
 
 ```mermaid
 flowchart LR
-    Main["MainActivity<br/>(Toolbar + BottomNavigation)"]
+    Inicio(["Abrir la app"]) -- "Sin sesión" --> Login["LoginActivity<br/>Entrar / crear cuenta"]
+    Inicio -- "Con sesión" --> Main
+    Login -- "Entrar" --> Main["MainActivity<br/>(Toolbar + BottomNavigation)"]
+    Login -- "¿Olvidaste la contraseña?" --> Correo(["Correo de Firebase"])
     Main --> Cat["CatalogoFragment<br/>Mapa"]
     Main --> Fav["FavoritosFragment<br/>Mi botín"]
     Main --> Per["PerfilFragment<br/>Camarote del capitán"]
     Main -- "Menú ⋮ → Ajustes del barco" --> Aju["AjustesActivity"]
     Main -- "Menú ⋮ → La tripulación" --> D1(["AlertDialog"])
+    Main -- "Menú ⋮ → Rumbo al azar" --> Det
+    Main -- "Menú ⋮ → Abandonar el barco" --> D6(["AlertDialog cerrar sesión"])
+    D6 -- "Sí" --> Login
     Cat -- "Botón filtro" --> D2(["Custom Dialog filtros"])
     Cat -- "Botón +" --> Crear["CrearGuiaActivity"]
     Cat -- "Pulsar guía" --> Det["DetalleGuiaActivity"]
@@ -227,9 +285,9 @@ flowchart LR
 
 | Requisito | Cómo lo cumplimos |
 |---|---|
-| 4 pantallas conectadas | 3 fragments (Mapa, Mi botín, Capitán) + 3 activities (Detalle, Crear/Editar, Ajustes) |
+| 4 pantallas conectadas | 3 fragments (Mapa, Mi botín, Capitán) + 4 activities (Login, Detalle, Crear/Editar, Ajustes) |
 | Menú | `BottomNavigationView` + `OptionsMenu` en la Toolbar (principal y detalle) |
-| 2 diálogos | `AlertDialog` (tripulación, hundir, abandonar, permiso denegado), `DatePickerDialog` y **Custom Dialog** de filtros |
+| 2 diálogos | `AlertDialog` (tripulación, hundir, abandonar, cerrar sesión, permiso denegado), `DatePickerDialog` y **Custom Dialog** de filtros |
 | 5 componentes | `Button`, `EditText`, `AutoCompleteTextView`, `Spinner`, `RadioGroup`, `CheckBox`, `MaterialSwitch`, `SeekBar`, `ImageView`, `RatingBar`, `ProgressBar`, `FloatingActionButton`, `RecyclerView` |
 
 ---
@@ -296,14 +354,29 @@ Se piden en tiempo de ejecución con `registerForActivityResult(ActivityResultCo
 
 | Dispositivo | Tamaño / API | Capturas |
 |---|---|---|
-| Medium Phone (emulador) | 6,4" · API 37 | `capturas/01_mapa.png` ... `capturas/09_noche.png` |
-| _Segundo emulador (p. ej. Pixel Tablet o Small Phone)_ | _tamaño · API_ | _capturas_ |
-| _Dispositivo real (si es posible)_ | _modelo · versión_ | _capturas_ |
+| Medium Phone (emulador) | 6,4" · 1080 × 2400 · API 37 | `capturas/01_mapa.png` ... `capturas/11_ajustes.png` |
+| Pixel Tablet (emulador, horizontal) | 10,95" · 2560 × 1600 · API 37 | `capturas/12_tablet_login.png` ... `capturas/14_tablet_validacion.png` |
 
-Casos probados: crear cuenta, entrar, recuperar contraseña, cerrar sesión, guía publicada en un móvil que aparece en otro, comentarios, pasos hechos, ordenar, rumbo al azar, Casos probados: navegación entre pestañas, búsqueda y filtros, ver detalle, valorar, guardar en el botín, compartir,
+Casos probados: crear cuenta, entrar, recuperar contraseña, cerrar sesión, guía publicada en un móvil que aparece en otro, comentarios, pasos hechos, ordenar, rumbo al azar, navegación entre pestañas, búsqueda y filtros, ver detalle, valorar, guardar en el botín, compartir,
 crear guía con y sin portada, editar, hundir, permisos concedidos/denegados, modo noche,
 tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan.
 
+| Captura | Qué se ve |
+|---|---|
+| `01_mapa` | Mapa con las guías de toda la tripulación (la primera, publicada desde otra cuenta) |
+| `02_filtros` | Custom Dialog de filtros con el orden del mapa |
+| `03_detalle` | Detalle de una guía con su portada |
+| `04_ruta` | Pasos marcados como hechos, progreso ("Llevas 2 de 4 pasos") y mensajes en botella |
+| `05_crear` | Formulario para trazar un mapa nuevo |
+| `06_botin` | Mi botín con la X roja para quitar la guía |
+| `07_capitan` | Camarote del capitán con el correo de la cuenta (tapado), bitácora y mis mapas |
+| `08_hundir` | AlertDialog para hundir una guía propia |
+| `09_noche` | Modo noche "en alta mar" |
+| `10_menu` | Menú ⋮: rumbo al azar, ajustes, tripulación y cerrar sesión |
+| `11_ajustes` | Ajustes del barco: modo noche y tamaño de la letra |
+| `12_tablet_login` | Pantalla de login en la tablet |
+| `13_tablet_crear_cuenta` | Modo "Únete a la tripulación" (crear cuenta, con nombre de pirata) |
+| `14_tablet_validacion` | Validación: aviso en los campos vacíos al pulsar Entrar |
 ---
 
 ## 7. Generación del APK (RA2.h)
@@ -327,7 +400,8 @@ tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan
 - **Imágenes en Firestore:** Firebase Storage ya no es gratis, así que las imágenes se reducen y se guardan como texto Base64 dentro de la guía (máximo 1 MB por documento).
 - **Sin conexión:** si Firestore no responde, la app sigue con la copia de SQLite; solo se borran guías locales cuando la respuesta viene del servidor, no de la caché.
 - **Diálogos blancos que rompían el estilo:** creamos el tema `GG.Dialogo` para que todos tengan fondo de pergamino.
-- _(Añadid aquí las vuestras)_
+- **Conflicto al unir la fase 2:** algunos commits de Antonio se hicieron desde otras ramas. `PreferenciasManager.kt` y `README.md` se añadieron en `rama-raul`, que no tenía la versión de la fase 1, y git dio un conflicto *add/add*. Lo resolvimos quedándonos con la versión nueva (`git checkout --theirs`) y aprendimos a hacer `git merge develop` en nuestra rama antes de empezar.
+- **El emulador no instalaba la app** ("Broken pipe" del servicio de paquetes) después de arrancar desde una instantánea guardada. Se arregla con *Cold Boot Now* en el Device Manager.
 
 ## 9. Mejoras futuras
 
