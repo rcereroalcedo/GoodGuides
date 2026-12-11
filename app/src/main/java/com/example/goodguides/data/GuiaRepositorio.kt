@@ -68,6 +68,7 @@ class GuiaRepositorio(context: Context) {
             pasos = texto(GuiasDbHelper.PASOS),
             consejos = texto(GuiasDbHelper.CONSEJOS),
             imagen = c.getString(c.getColumnIndexOrThrow(GuiasDbHelper.IMAGEN)),
+            fotos = texto(GuiasDbHelper.FOTOS),
             fecha = texto(GuiasDbHelper.FECHA),
             valoracionMedia = decimal(GuiasDbHelper.VALORACION),
             numVotos = entero(GuiasDbHelper.VOTOS),
@@ -127,6 +128,7 @@ class GuiaRepositorio(context: Context) {
         put(GuiasDbHelper.PASOS, g.pasos)
         put(GuiasDbHelper.CONSEJOS, g.consejos)
         put(GuiasDbHelper.IMAGEN, g.imagen)
+        put(GuiasDbHelper.FOTOS, g.fotos)
         put(GuiasDbHelper.FECHA, g.fecha)
         put(GuiasDbHelper.SPOILERS, if (g.spoilers) 1 else 0)
     }

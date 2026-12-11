@@ -14,7 +14,7 @@ class GuiasDbHelper(context: Context) :
 
     companion object {
         private const val NOMBRE_BD = "goodguides.db"
-        private const val VERSION_BD = 1
+        private const val VERSION_BD = 2 // 2: añadidas las fotos
 
         // Tabla y columnas
         const val TABLA = "guias"
@@ -29,6 +29,7 @@ class GuiasDbHelper(context: Context) :
         const val PASOS = "pasos"
         const val CONSEJOS = "consejos"
         const val IMAGEN = "imagen"
+        const val FOTOS = "fotos"
         const val FECHA = "fecha"
         const val VALORACION = "valoracion"
         const val VOTOS = "votos"
@@ -52,6 +53,7 @@ class GuiasDbHelper(context: Context) :
                     "$PASOS TEXT, " +
                     "$CONSEJOS TEXT, " +
                     "$IMAGEN TEXT, " +
+                    "$FOTOS TEXT, " +
                     "$FECHA TEXT, " +
                     "$VALORACION REAL DEFAULT 0, " +
                     "$VOTOS INTEGER DEFAULT 0, " +
@@ -83,7 +85,8 @@ class GuiasDbHelper(context: Context) :
             Ataca solo tras sus combos largos.
             """.trimIndent(),
             "No seas avaricioso con los golpes: uno o dos ataques y vuelve a la defensiva.",
-            4.7f, 128, 1, false
+            4.7f, 128, 1, false,
+            "portada_margit", listOf("foto_margit_niebla")
         )
         insertar(
             db, "Todas las semillas Korok de la región central",
@@ -98,7 +101,8 @@ class GuiasDbHelper(context: Context) :
             Marca en el mapa las que te falten.
             """.trimIndent(),
             "Equipa la máscara Korok para que vibre cuando haya una semilla cerca.",
-            4.5f, 87, 2, false
+            4.5f, 87, 2, false,
+            "portada_korok", listOf("foto_korok_roca")
         )
         insertar(
             db, "Build de mago para principiantes", "Elden Ring", "SorcererGG",
@@ -112,7 +116,8 @@ class GuiasDbHelper(context: Context) :
             Usa invocaciones para distraer a los jefes.
             """.trimIndent(),
             "Mantén siempre la distancia y lleva frascos de PM de sobra.",
-            4.2f, 54, 3, false
+            4.2f, 54, 3, false,
+            "portada_mago"
         )
         insertar(
             db, "Tu primer año en la granja", "Stardew Valley", "GranjeraFeliz",
@@ -126,7 +131,8 @@ class GuiasDbHelper(context: Context) :
             Mejora la regadera antes del verano.
             """.trimIndent(),
             "Mira la tele cada mañana: el canal del tiempo y el de la suerte ayudan mucho.",
-            4.8f, 210, 4, false
+            4.8f, 210, 4, false,
+            "portada_granja", listOf("foto_granja_cultivos")
         )
         insertar(
             db, "Derrotar a Hornet en el Sendero Verde", "Hollow Knight", "Bichito",
@@ -139,7 +145,8 @@ class GuiasDbHelper(context: Context) :
             Cúrate solo cuando esté lejos.
             """.trimIndent(),
             "Su ataque de hilos en el aire avisa con un sonido: aprovecha para curarte después.",
-            4.4f, 66, 5, false
+            4.4f, 66, 5, false,
+            "portada_hornet"
         )
         insertar(
             db, "Encontrar tu primer diamante", "Minecraft", "Steve_Minero",
@@ -153,7 +160,8 @@ class GuiasDbHelper(context: Context) :
             Coloca antorchas para no perderte.
             """.trimIndent(),
             "Usa el encantamiento Fortuna para conseguir más diamantes por bloque.",
-            4.1f, 312, 6, false
+            4.1f, 312, 6, false,
+            "portada_diamante", listOf("foto_diamante_capas")
         )
         insertar(
             db, "El final verdadero explicado", "Hades", "Zagreo",
@@ -166,7 +174,8 @@ class GuiasDbHelper(context: Context) :
             Consigue diez escapes en total.
             """.trimIndent(),
             "Léelo solo si ya has escapado al menos una vez.",
-            4.9f, 98, 7, true
+            4.9f, 98, 7, true,
+            "portada_hades"
         )
         insertar(
             db, "Todas las lunas del Reino de las Cataratas", "Super Mario Odyssey", "BigotesRojos",
@@ -179,7 +188,8 @@ class GuiasDbHelper(context: Context) :
             Compra la luna de la tienda.
             """.trimIndent(),
             "Vuelve después del final: aparecen lunas nuevas.",
-            4.3f, 45, 8, false
+            4.3f, 45, 8, false,
+            "portada_cataratas"
         )
     }
 
@@ -187,7 +197,8 @@ class GuiasDbHelper(context: Context) :
         db: SQLiteDatabase, titulo: String, juego: String, autor: String,
         categoria: String, plataforma: String, dificultad: String,
         descripcion: String, pasos: String, consejos: String,
-        valoracion: Float, votos: Int, diaDelMes: Int, spoilers: Boolean
+        valoracion: Float, votos: Int, diaDelMes: Int, spoilers: Boolean,
+        portada: String, fotos: List<String> = emptyList()
     ) {
         val valores = ContentValues().apply {
             put(TITULO, titulo)
@@ -199,6 +210,9 @@ class GuiasDbHelper(context: Context) :
             put(DESCRIPCION, descripcion)
             put(PASOS, pasos)
             put(CONSEJOS, consejos)
+            // Las imágenes de ejemplo vienen dentro de la app (res/drawable)
+            put(IMAGEN, "res:$portada")
+            put(FOTOS, fotos.joinToString("\n") { "res:$it" })
             put(FECHA, "%02d/11/2026".format(diaDelMes))
             put(VALORACION, valoracion)
             put(VOTOS, votos)
