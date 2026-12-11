@@ -16,19 +16,29 @@ data class Guia(
     var pasos: String = "",       // Un paso por línea
     var consejos: String = "",
     var imagen: String? = null,   // Ruta del fichero interno con la portada
+    var fotos: String = "",       // Más fotos de la ruta: una ruta por línea
     var fecha: String = "",       // dd/MM/yyyy
     var valoracionMedia: Float = 0f,
     var numVotos: Int = 0,
     var miValoracion: Float = 0f, // 0 = el usuario aún no la ha valorado
     var favorita: Boolean = false,
-    var propia: Boolean = false,  // true si la ha creado el usuario de este móvil
-    var spoilers: Boolean = false
+    var propia: Boolean = false,  // true si la ha creado el usuario que ha iniciado sesión
+    var spoilers: Boolean = false,
+    // Datos de la nube (Firebase)
+    var remotoId: String = "",    // Id del documento en Firestore ("" = guía de ejemplo)
+    var autorUid: String = "",    // Usuario de Firebase que la creó
+    var actualizado: Long = 0     // Cuándo se subió por última vez (milisegundos)
 ) {
 
     /** Media de la comunidad teniendo en cuenta también el voto del usuario. */
     fun valoracionMostrada(): Float {
         if (miValoracion <= 0f) return valoracionMedia
         return (valoracionMedia * numVotos + miValoracion) / (numVotos + 1)
+    }
+
+    /** Fotos extra de la guía (pueden ser "res:nombre" o rutas de ficheros internos). */
+    fun listaFotos(): List<String> {
+        return fotos.lines().map { it.trim() }.filter { it.isNotEmpty() }
     }
 
     /** Convierte el texto de pasos (uno por línea) en una lista de Paso. */

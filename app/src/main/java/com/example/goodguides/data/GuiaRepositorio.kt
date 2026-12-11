@@ -24,6 +24,10 @@ class GuiaRepositorio(context: Context) {
     fun obtenerPorId(id: Long): Guia? =
         consultar("${GuiasDbHelper.ID} = ?", arrayOf(id.toString())).firstOrNull()
 
+    /** La copia local de una guía de la nube (null si aún no la tenemos). */
+    fun obtenerPorRemotoId(remotoId: String): Guia? =
+        consultar("${GuiasDbHelper.REMOTO_ID} = ?", arrayOf(remotoId)).firstOrNull()
+
     /** Nombres de juegos sin repetir, para las sugerencias del buscador. */
     fun obtenerNombresJuegos(): List<String> {
         val juegos = mutableListOf<String>()
@@ -68,13 +72,17 @@ class GuiaRepositorio(context: Context) {
             pasos = texto(GuiasDbHelper.PASOS),
             consejos = texto(GuiasDbHelper.CONSEJOS),
             imagen = c.getString(c.getColumnIndexOrThrow(GuiasDbHelper.IMAGEN)),
+            fotos = texto(GuiasDbHelper.FOTOS),
             fecha = texto(GuiasDbHelper.FECHA),
             valoracionMedia = decimal(GuiasDbHelper.VALORACION),
             numVotos = entero(GuiasDbHelper.VOTOS),
             miValoracion = decimal(GuiasDbHelper.MI_VALORACION),
             favorita = entero(GuiasDbHelper.FAVORITA) == 1,
             propia = entero(GuiasDbHelper.PROPIA) == 1,
-            spoilers = entero(GuiasDbHelper.SPOILERS) == 1
+            spoilers = entero(GuiasDbHelper.SPOILERS) == 1,
+            remotoId = texto(GuiasDbHelper.REMOTO_ID),
+            autorUid = texto(GuiasDbHelper.AUTOR_UID),
+            actualizado = c.getLong(c.getColumnIndexOrThrow(GuiasDbHelper.ACTUALIZADO))
         )
     }
 
@@ -116,6 +124,37 @@ class GuiaRepositorio(context: Context) {
         )
     }
 
+    // ---------- Copia local de la nube (Firebase) ----------
+
+    /** Guarda (o actualiza) una guía que viene de Firestore. Mantiene favorita y mi valoración. */
+    fun guardarDeLaNube(guia: Guia) {
+        val local = obtenerPorRemotoId(guia.remotoId)
+        if (local == null) {
+            dbHelper.writableDatabase.insert(GuiasDbHelper.TABLA, null, guiaAValores(guia))
+        } else {
+            guia.id = local.id
+            actualizar(guia)
+        }
+    }
+
+    /** Borra las guías de la nube que su autor ya ha hundido y devuelve las borradas. */
+    fun eliminarLasQueNoEstan(idsEnLaNube: Set<String>): List<Guia> {
+        val borradas = consultar("${GuiasDbHelper.REMOTO_ID} != ''", null)
+            .filter { it.remotoId !in idsEnLaNube }
+        borradas.forEach { eliminar(it.id) }
+        return borradas
+    }
+
+    /** Marca como propias las guías del usuario que ha iniciado sesión. */
+    fun marcarPropias(uid: String) {
+        dbHelper.writableDatabase.execSQL(
+            "UPDATE ${GuiasDbHelper.TABLA} SET ${GuiasDbHelper.PROPIA} = " +
+                    "CASE WHEN ${GuiasDbHelper.AUTOR_UID} = ? THEN 1 ELSE 0 END " +
+                    "WHERE ${GuiasDbHelper.REMOTO_ID} != ''",
+            arrayOf(uid)
+        )
+    }
+
     private fun guiaAValores(g: Guia) = ContentValues().apply {
         put(GuiasDbHelper.TITULO, g.titulo)
         put(GuiasDbHelper.JUEGO, g.juego)
@@ -127,7 +166,11 @@ class GuiaRepositorio(context: Context) {
         put(GuiasDbHelper.PASOS, g.pasos)
         put(GuiasDbHelper.CONSEJOS, g.consejos)
         put(GuiasDbHelper.IMAGEN, g.imagen)
+        put(GuiasDbHelper.FOTOS, g.fotos)
         put(GuiasDbHelper.FECHA, g.fecha)
         put(GuiasDbHelper.SPOILERS, if (g.spoilers) 1 else 0)
+        put(GuiasDbHelper.REMOTO_ID, g.remotoId)
+        put(GuiasDbHelper.AUTOR_UID, g.autorUid)
+        put(GuiasDbHelper.ACTUALIZADO, g.actualizado)
     }
 }
