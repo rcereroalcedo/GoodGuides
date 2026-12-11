@@ -18,9 +18,10 @@ Funcionalidades:
 | Catálogo ("Mapa") con portada, juego, autor, categoría y valoración media | `CatalogoFragment` + `GuiaAdapter` |
 | Búsqueda con texto predictivo por nombre del juego | `AutoCompleteTextView` del catálogo |
 | Filtros por plataforma, categoría y dificultad | Diálogo personalizado `dialog_filtros.xml` |
+| Cada guía con su portada y, si hace falta, varias "fotos del viaje" (galería que se amplía al pulsar) | `ImagenUtils`, `DetalleGuiaActivity` |
 | Detalle con portada, pasos numerados, consejos, aviso de spoilers y valoración del usuario | `DetalleGuiaActivity` |
 | Guardar en "Mi botín" (favoritas) y compartir la guía con otras apps | `DetalleGuiaActivity` |
-| Crear, editar y hundir (borrar) guías propias, con portada de la galería | `CrearGuiaActivity` |
+| Crear, editar y hundir (borrar) guías propias, con portada y varias fotos de la galería | `CrearGuiaActivity` |
 | Mi botín: guías favoritas guardadas | `FavoritosFragment` |
 | Camarote del capitán: nombre, bitácora (estadísticas), rango pirata y mapas creados | `PerfilFragment` |
 | Ajustes del barco: modo noche y tamaño de texto | `AjustesActivity` |
@@ -31,7 +32,7 @@ Funcionalidades:
 Partimos de la plantilla **Empty Views Activity** de Android Studio (`MainActivity` con un "Hello World!",
 paquete `com.example.goodguides`). Sobre ella hemos:
 
-- Cambiado el nombre de la app, el icono (un cofre del tesoro), los colores y el tema (claro "pergamino" y oscuro "noche en alta mar").
+- Cambiado el nombre de la app, el icono (nuestro logo: un cofre con las letras "gg", también en la barra del Mapa), los colores y el tema (claro "pergamino" y oscuro "noche en alta mar").
 - Convertido `MainActivity` en el contenedor de la app con `MaterialToolbar`, `BottomNavigationView` y 3 fragments.
 - Reutilizado el código *edge-to-edge* de la plantilla en una función de extensión (`ajustarABarrasDelSistema`) para todas las pantallas.
 - Añadido una clase `Application` (`GoodGuidesApp`), 3 activities más y la organización en paquetes.
@@ -178,6 +179,8 @@ El logo de la app es un cofre con las letras "gg", así que toda la app imita un
 | Fondo de pergamino envejecido | `fondo_pergamino.xml` (degradado radial) como `windowBackground` |
 | Barra superior y menú inferior de madera | Colores `madera` y `oro` en `themes.xml` (`GG.Toolbar`) |
 | Tarjetas con borde de "ruta" discontinua | `fondo_tarjeta_mapa.xml` (`stroke` con `dashWidth`) |
+| Portadas de las guías de ejemplo | Imágenes de cada juego en `drawable-nodpi/portada_*.jpg` y fotos del viaje dibujadas (`foto_*.xml`) |
+| Menú ⋮ de pergamino | Estilo `GG.Popup` como `popupTheme` de la Toolbar |
 | La X roja del tesoro en las favoritas | `ic_x_marca.xml` |
 | Pasos de la ruta como monedas de oro | `fondo_numero_paso.xml` (óvalo dorado) |
 | Títulos con letra de imprenta antigua | `fontFamily="serif"` en los estilos `GG.Titulo` y `GG.Seccion` |
@@ -234,7 +237,8 @@ Usamos **tres formas de guardar datos**, cada una para lo que mejor encaja:
    | titulo, juego, autor | TEXT | Datos básicos |
    | categoria, plataforma, dificultad | TEXT | Usados en los filtros |
    | descripcion, pasos, consejos | TEXT | Contenido (pasos: uno por línea) |
-   | imagen | TEXT | Ruta del fichero interno de la portada |
+   | imagen | TEXT | Portada: `res:nombre` (imagen de la app) o ruta del fichero interno |
+   | fotos | TEXT | Fotos extra, una por línea (mismo formato) |
    | fecha | TEXT | dd/MM/yyyy |
    | valoracion, votos | REAL, INTEGER | Valoración media de la comunidad |
    | mi_valoracion | REAL | Valoración del usuario (0 = sin valorar) |
@@ -242,7 +246,7 @@ Usamos **tres formas de guardar datos**, cada una para lo que mejor encaja:
 
 2. **SharedPreferences** (`PreferenciasManager`): nombre de pirata, modo noche, tamaño de texto y si ya se pidió el permiso de notificaciones.
 
-3. **Ficheros internos** (`ImagenUtils`): la imagen elegida de la galería se copia a `filesDir` para que la portada siga existiendo aunque el usuario borre la foto original.
+3. **Ficheros internos** (`ImagenUtils`): las imágenes elegidas de la galería (portada y fotos) se copian a `filesDir` para que la portada siga existiendo aunque el usuario borre la foto original.
 
 Todos los datos se mantienen al cerrar y volver a abrir la app.
 
@@ -293,6 +297,10 @@ tamaño de texto, y cerrar y abrir la app comprobando que los datos se conservan
 - **Imágenes que desaparecían:** al guardar solo la URI de la galería, la imagen dejaba de verse al reiniciar. Ahora copiamos la imagen a la memoria interna.
 - **Permisos distintos según la versión:** Android 13 cambió `READ_EXTERNAL_STORAGE` por `READ_MEDIA_IMAGES`, así que elegimos el permiso según `Build.VERSION.SDK_INT`.
 - **Refrescar listas al volver de otra pantalla:** lo resolvimos recargando los datos en `onResume()`.
+- **Menú ⋮ ilegible en modo claro:** heredaba los colores de la barra oscura; lo arreglamos con un `popupTheme` propio.
+- **Logo cortado en la pantalla de carga:** Android recorta el icono en un círculo; le dimos más margen (31dp) dentro del icono adaptable.
+- **La X de favoritas no hacía nada:** ahora la tarjeta recibe una segunda función (`alQuitarFavorita`) y muestra un Snackbar con "Deshacer".
+- **Varias fotos por guía:** se guardan en una sola columna de texto (una ruta por línea) para no complicar la base de datos, y subimos la versión de la BD a 2.
 - **Diálogos blancos que rompían el estilo:** creamos el tema `GG.Dialogo` para que todos tengan fondo de pergamino.
 - _(Añadid aquí las vuestras)_
 
