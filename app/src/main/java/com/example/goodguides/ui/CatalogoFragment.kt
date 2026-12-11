@@ -12,6 +12,7 @@ import android.widget.Spinner
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.widget.doOnTextChanged
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -21,6 +22,7 @@ import com.example.goodguides.data.GuiaRepositorio
 import com.example.goodguides.model.Filtro
 import com.example.goodguides.model.Guia
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.snackbar.Snackbar
 
 /**
  * El mapa (catálogo): lista todas las guías y permite buscarlas
@@ -46,7 +48,10 @@ class CatalogoFragment : Fragment() {
         // Lista de guías
         val rvGuias = vista.findViewById<RecyclerView>(R.id.rvGuias)
         rvGuias.layoutManager = LinearLayoutManager(requireContext())
-        adapter = GuiaAdapter { guia -> abrirDetalle(guia) }
+        adapter = GuiaAdapter(
+            alPulsar = { guia -> abrirDetalle(guia) },
+            alQuitarFavorita = { guia -> sacarDelBotin(guia) }
+        )
         rvGuias.adapter = adapter
 
         // Cada vez que se escribe en el buscador se vuelve a filtrar la lista
@@ -87,6 +92,20 @@ class CatalogoFragment : Fragment() {
         var texto = "${resultado.size} mapas del tesoro encontrados"
         if (filtro.hayFiltrosActivos()) texto += " (con filtros)"
         tvResultados.text = texto
+    }
+
+    /** La X roja: saca la guía del botín, con opción de deshacer. */
+    private fun sacarDelBotin(guia: Guia) {
+        repositorio.cambiarFavorita(guia.id, false)
+        cargarGuias()
+        Snackbar.make(requireView(), "Sacada de tu botín", Snackbar.LENGTH_LONG)
+            .setAnchorView(requireActivity().findViewById<View>(R.id.bottomNav)) // encima del menú de abajo
+            .setActionTextColor(ContextCompat.getColor(requireContext(), R.color.oro))
+            .setAction("Deshacer") {
+                repositorio.cambiarFavorita(guia.id, true)
+                cargarGuias()
+            }
+            .show()
     }
 
     private fun abrirDetalle(guia: Guia) {
