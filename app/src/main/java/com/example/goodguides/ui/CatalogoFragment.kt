@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.goodguides.R
 import com.example.goodguides.adapter.GuiaAdapter
 import com.example.goodguides.data.GuiaRepositorio
+import com.example.goodguides.data.NubeGuias
 import com.example.goodguides.model.Filtro
 import com.example.goodguides.model.Guia
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -72,6 +73,13 @@ class CatalogoFragment : Fragment() {
         // Se recarga al volver de otra pantalla (por si se ha creado o hundido una guía)
         actualizarSugerencias()
         cargarGuias()
+        // Y se bajan de Firestore las guías nuevas del resto de la tripulación
+        NubeGuias.descargar(requireContext()) {
+            if (isAdded) {
+                actualizarSugerencias()
+                cargarGuias()
+            }
+        }
     }
 
     /** Sugerencias del buscador: los juegos que hay en la base de datos. */
@@ -86,7 +94,7 @@ class CatalogoFragment : Fragment() {
 
     /** Lee las guías de SQLite y se queda con las que cumplen el filtro. */
     private fun cargarGuias() {
-        val resultado = repositorio.obtenerTodas().filter { filtro.cumple(it) }
+        val resultado = filtro.ordenar(repositorio.obtenerTodas().filter { filtro.cumple(it) })
         adapter.setGuias(resultado)
 
         var texto = "${resultado.size} mapas del tesoro encontrados"
@@ -120,17 +128,20 @@ class CatalogoFragment : Fragment() {
         val spPlataforma = vistaDialogo.findViewById<Spinner>(R.id.spPlataforma)
         val spCategoria = vistaDialogo.findViewById<Spinner>(R.id.spCategoria)
         val rgDificultad = vistaDialogo.findViewById<RadioGroup>(R.id.rgDificultad)
+        val spOrden = vistaDialogo.findViewById<Spinner>(R.id.spOrden)
 
         // Opciones: "Todas" + las de strings.xml
         val plataformas = listOf(Filtro.TODAS) + resources.getStringArray(R.array.plataformas)
         val categorias = listOf(Filtro.TODAS) + resources.getStringArray(R.array.categorias)
         spPlataforma.adapter = crearAdapterSpinner(plataformas)
         spCategoria.adapter = crearAdapterSpinner(categorias)
+        spOrden.adapter = crearAdapterSpinner(Filtro.ORDENES)
 
         // Marcamos lo que ya estaba elegido
         spPlataforma.setSelection(plataformas.indexOf(filtro.plataforma))
         spCategoria.setSelection(categorias.indexOf(filtro.categoria))
         rgDificultad.check(idRadioDificultad(filtro.dificultad))
+        spOrden.setSelection(Filtro.ORDENES.indexOf(filtro.orden))
 
         AlertDialog.Builder(requireContext())
             .setTitle("Filtrar el mapa")
@@ -139,6 +150,7 @@ class CatalogoFragment : Fragment() {
                 filtro.plataforma = spPlataforma.selectedItem.toString()
                 filtro.categoria = spCategoria.selectedItem.toString()
                 filtro.dificultad = dificultadDeRadio(rgDificultad.checkedRadioButtonId)
+                filtro.orden = spOrden.selectedItem.toString()
                 cargarGuias()
             }
             .setNeutralButton("Quitar filtros") { _, _ ->
