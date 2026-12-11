@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
+import android.view.View
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -52,7 +53,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_botin -> mostrarFragment(FavoritosFragment(), "Mi botín")
                 R.id.nav_capitan -> mostrarFragment(PerfilFragment(), "Camarote del capitán")
-                else -> mostrarFragment(CatalogoFragment(), "Good Guides")
+                else -> mostrarFragment(CatalogoFragment(), null)
             }
             true
         }
@@ -65,11 +66,14 @@ class MainActivity : AppCompatActivity() {
         pedirPermisoNotificacionesSiHaceFalta()
     }
 
-    private fun mostrarFragment(fragment: Fragment, titulo: String) {
+    /** titulo = null → en la barra se ve el logo en vez de un texto. */
+    private fun mostrarFragment(fragment: Fragment, titulo: String?) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.contenedor, fragment)
             .commit()
-        toolbar.title = titulo
+        title = titulo ?: ""
+        supportActionBar?.setDisplayShowTitleEnabled(titulo != null)
+        findViewById<View>(R.id.ivLogo).visibility = if (titulo == null) View.VISIBLE else View.GONE
     }
 
     /** Pide el permiso POST_NOTIFICATIONS una sola vez y solo en Android 13 o superior. */
