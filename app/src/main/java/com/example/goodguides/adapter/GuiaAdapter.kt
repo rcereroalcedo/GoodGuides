@@ -16,6 +16,8 @@ import com.example.goodguides.util.ImagenUtils
  * Se usa en el Mapa (catálogo), en Mi botín (favoritos) y en el Perfil.
  */
 class GuiaAdapter(
+    // Si se pasa, al pulsar la X roja se saca la guía del botín
+    private val alQuitarFavorita: ((Guia) -> Unit)? = null,
     private val alPulsar: (Guia) -> Unit
 ) : RecyclerView.Adapter<GuiaAdapter.GuiaViewHolder>() {
 
@@ -42,6 +44,11 @@ class GuiaAdapter(
         holder.rbValoracion.rating = guia.valoracionMostrada()
         // La X roja marca las guías guardadas en el botín
         holder.ivFavorita.visibility = if (guia.favorita) View.VISIBLE else View.GONE
+        if (alQuitarFavorita != null) {
+            holder.ivFavorita.setOnClickListener { alQuitarFavorita.invoke(guia) }
+        } else {
+            holder.ivFavorita.isClickable = false
+        }
         ImagenUtils.cargarPortada(holder.ivPortada, guia.imagen)
 
         holder.itemView.setOnClickListener { alPulsar(guia) }

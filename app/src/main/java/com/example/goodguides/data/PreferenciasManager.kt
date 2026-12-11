@@ -43,6 +43,19 @@ class PreferenciasManager(context: Context) {
 
     fun marcarPermisoNotificacionesPedido() = prefs.edit { putBoolean(CLAVE_PERMISO_PEDIDO, true) }
 
+    // ---------- Pasos de la ruta marcados como hechos ----------
+
+    /** La clave identifica la guía: su id de la nube o, si es de ejemplo, su id local. */
+    fun pasoHecho(claveGuia: String, numero: Int): Boolean =
+        prefs.getStringSet("pasos_$claveGuia", emptySet())!!.contains(numero.toString())
+
+    fun marcarPaso(claveGuia: String, numero: Int, hecho: Boolean) {
+        // Hay que copiar el conjunto: el que devuelve getStringSet no se debe modificar
+        val pasos = prefs.getStringSet("pasos_$claveGuia", emptySet())!!.toMutableSet()
+        if (hecho) pasos.add(numero.toString()) else pasos.remove(numero.toString())
+        prefs.edit { putStringSet("pasos_$claveGuia", pasos) }
+    }
+
     /** Aplica a toda la app el modo claro o el modo noche guardado. */
     fun aplicarTema() {
         AppCompatDelegate.setDefaultNightMode(
