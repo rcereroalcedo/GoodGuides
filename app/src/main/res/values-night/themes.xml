@@ -26,4 +26,13 @@
         <item name="alertDialogTheme">@style/GG.Dialogo</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <!-- Desplegable del menú ⋮ en modo noche -->
+    <style name="GG.Popup" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorSurface">@color/noche_tarjeta</item>
+        <item name="colorSurfaceContainer">@color/noche_tarjeta</item>
+        <item name="colorOnSurface">@color/pergamino</item>
+        <item name="android:textColorPrimary">@color/pergamino</item>
+        <item name="android:colorBackground">@color/noche_tarjeta</item>
+    </style>
 </resources>
