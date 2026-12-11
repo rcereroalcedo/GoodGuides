@@ -44,10 +44,12 @@
             <!-- La X marca el tesoro: guía guardada en el botín -->
             <ImageView
                 android:id="@+id/ivFavorita"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:layout_marginStart="4dp"
-                android:contentDescription="En mi botín"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Sacar de mi botín"
                 android:src="@drawable/ic_x_marca" />
         </LinearLayout>
 
