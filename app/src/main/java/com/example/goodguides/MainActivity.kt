@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.Menu
+import android.view.View
 import android.view.MenuItem
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -12,10 +13,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import com.example.goodguides.data.GuiaRepositorio
 import com.example.goodguides.data.PreferenciasManager
+import com.example.goodguides.data.Sesion
 import com.example.goodguides.ui.AjustesActivity
 import com.example.goodguides.ui.CatalogoFragment
+import com.example.goodguides.ui.DetalleGuiaActivity
 import com.example.goodguides.ui.FavoritosFragment
+import com.example.goodguides.ui.LoginActivity
 import com.example.goodguides.ui.PerfilFragment
 import com.example.goodguides.util.NotificacionHelper
 import com.example.goodguides.util.ajustarABarrasDelSistema
@@ -40,6 +45,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Sin sesión iniciada no se entra al barco: primero el login
+        if (!Sesion.haySesion()) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         findViewById<android.view.View>(R.id.main).ajustarABarrasDelSistema()
@@ -52,7 +65,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.nav_botin -> mostrarFragment(FavoritosFragment(), "Mi botín")
                 R.id.nav_capitan -> mostrarFragment(PerfilFragment(), "Camarote del capitán")
-                else -> mostrarFragment(CatalogoFragment(), "Good Guides")
+                else -> mostrarFragment(CatalogoFragment(), null)
             }
             true
         }
@@ -65,11 +78,14 @@ class MainActivity : AppCompatActivity() {
         pedirPermisoNotificacionesSiHaceFalta()
     }
 
-    private fun mostrarFragment(fragment: Fragment, titulo: String) {
+    /** titulo = null → en la barra se ve el logo en vez de un texto. */
+    private fun mostrarFragment(fragment: Fragment, titulo: String?) {
         supportFragmentManager.beginTransaction()
             .replace(R.id.contenedor, fragment)
             .commit()
-        toolbar.title = titulo
+        title = titulo ?: ""
+        supportActionBar?.setDisplayShowTitleEnabled(titulo != null)
+        findViewById<View>(R.id.ivLogo).visibility = if (titulo == null) View.VISIBLE else View.GONE
     }
 
     /** Pide el permiso POST_NOTIFICATIONS una sola vez y solo en Android 13 o superior. */
@@ -101,8 +117,41 @@ class MainActivity : AppCompatActivity() {
                 mostrarDialogoTripulacion()
                 true
             }
+            R.id.action_azar -> {
+                abrirGuiaAlAzar()
+                true
+            }
+            R.id.action_cerrar_sesion -> {
+                confirmarCerrarSesion()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
+    }
+
+    /** Rumbo al azar: abre una guía cualquiera del mapa. */
+    private fun abrirGuiaAlAzar() {
+        val guia = GuiaRepositorio(this).obtenerTodas().randomOrNull()
+        if (guia == null) {
+            Toast.makeText(this, "El mapa está vacío", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val intent = Intent(this, DetalleGuiaActivity::class.java)
+        intent.putExtra(DetalleGuiaActivity.EXTRA_ID, guia.id)
+        startActivity(intent)
+    }
+
+    private fun confirmarCerrarSesion() {
+        AlertDialog.Builder(this)
+            .setTitle("¿Abandonar el barco?")
+            .setMessage("Tendrás que volver a entrar con tu correo y contraseña.")
+            .setPositiveButton("Abandonar") { _, _ ->
+                Sesion.cerrar()
+                startActivity(Intent(this, LoginActivity::class.java))
+                finish()
+            }
+            .setNegativeButton("Quedarme", null)
+            .show()
     }
 
     /** AlertDialog con la información de la app y de la tripulación. */
