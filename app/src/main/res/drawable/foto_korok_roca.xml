@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foto: debajo de la roca hay una semilla -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="180">
+                <item android:offset="0" android:color="#FFCFEBC0" />
+                <item android:offset="1" android:color="#FF8FC26E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF6E4421" android:pathData="M0,140 Q160,128 320,140 L320,180 L0,180 Z" />
+    <path android:fillColor="#FF9C9C94" android:pathData="M120,122 q-6,-34 40,-40 q46,4 42,40 q-40,10 -82,0z" />
+    <path android:fillColor="#FF6B6B66" android:fillAlpha="0.5" android:pathData="M140,120 q4,-18 20,-22" />
+    <path android:fillColor="#FFF2B13A" android:pathData="M226,126 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" />
+    <path android:fillColor="#FF3E8E41" android:pathData="M232,118 q-8,-14 2,-20 q4,8 2,20z M240,118 q8,-14 -2,-20 q-4,8 2,20z" />
+    <path android:strokeColor="#FF4E342E" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M66,92 L40,118" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M58,76 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 Z" />
+    <path android:strokeColor="#FF4E342E" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M58,76 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0" />
+    <path android:fillColor="#FF7EC8E3" android:fillAlpha="0.4" android:pathData="M62,76 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 Z" />
+</vector>
