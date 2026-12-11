@@ -125,6 +125,16 @@
                 android:layout_height="4dp"
                 android:background="@drawable/linea_discontinua" />
 
+            <!-- Progreso: pulsando un paso se marca como hecho -->
+            <TextView
+                android:id="@+id/tvProgreso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:fontFamily="serif"
+                android:textColor="@color/tinta_suave"
+                android:textStyle="italic" />
+
             <!-- Aquí se añade por código una fila (item_paso.xml) por cada paso -->
             <LinearLayout
                 android:id="@+id/llPasos"
@@ -185,6 +195,50 @@
                 android:layout_marginTop="6dp"
                 android:fontFamily="serif"
                 android:textStyle="italic" />
+
+            <TextView
+                style="@style/GG.Seccion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mensajes en botella" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:background="@drawable/linea_discontinua" />
+
+            <!-- Comentarios de la tripulación (Firestore), se añaden por código -->
+            <LinearLayout
+                android:id="@+id/llComentarios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etComentario"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:fontFamily="serif"
+                    android:hint="Deja un mensaje para la tripulación"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="300" />
+
+                <Button
+                    android:id="@+id/btnEnviarComentario"
+                    style="@style/GG.Boton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="Lanzar" />
+            </LinearLayout>
 
             <TextView
                 style="@style/GG.Seccion"
