@@ -30,6 +30,15 @@
             android:gravity="center"
             android:textSize="24sp" />
 
+        <!-- Correo con el que ha iniciado sesión (Firebase) -->
+        <TextView
+            android:id="@+id/tvCorreo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:textColor="@color/tinta_suave" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

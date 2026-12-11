@@ -16,6 +16,7 @@ import com.example.goodguides.R
 import com.example.goodguides.adapter.GuiaAdapter
 import com.example.goodguides.data.GuiaRepositorio
 import com.example.goodguides.data.PreferenciasManager
+import com.example.goodguides.data.Sesion
 import com.example.goodguides.model.Usuario
 
 /**
@@ -43,6 +44,7 @@ class PerfilFragment : Fragment() {
         prefs = PreferenciasManager(requireContext())
 
         tvSaludo = vista.findViewById(R.id.tvSaludo)
+        vista.findViewById<TextView>(R.id.tvCorreo).text = "📧 ${Sesion.correo()}"
         tvEstadisticas = vista.findViewById(R.id.tvEstadisticas)
         tvRango = vista.findViewById(R.id.tvRango)
         tvSinGuias = vista.findViewById(R.id.tvSinGuias)
@@ -75,6 +77,7 @@ class PerfilFragment : Fragment() {
             return
         }
         prefs.guardarNombre(nombre)
+        Sesion.cambiarNombre(nombre) // también en Firebase, para las guías y mensajes nuevos
         Toast.makeText(requireContext(), "¡Bienvenido a bordo, $nombre!", Toast.LENGTH_SHORT).show()
         cargarDatos()
     }

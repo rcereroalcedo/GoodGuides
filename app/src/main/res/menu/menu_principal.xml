@@ -3,11 +3,19 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
+        android:id="@+id/action_azar"
+        android:title="🎲  Rumbo al azar"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_ajustes"
         android:title="Ajustes del barco"
         app:showAsAction="never" />
     <item
         android:id="@+id/action_acerca_de"
         android:title="La tripulación"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_cerrar_sesion"
+        android:title="Abandonar el barco (cerrar sesión)"
         app:showAsAction="never" />
 </menu>

@@ -1,11 +1,13 @@
 package com.example.goodguides.ui
 
 import android.content.Intent
+import android.graphics.Paint
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Button
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.RatingBar
@@ -15,8 +17,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.example.goodguides.R
+import com.example.goodguides.data.ComentariosNube
 import com.example.goodguides.data.GuiaRepositorio
+import com.example.goodguides.data.NubeGuias
 import com.example.goodguides.data.PreferenciasManager
+import com.example.goodguides.model.Comentario
 import com.example.goodguides.model.Guia
 import com.example.goodguides.util.ImagenUtils
 import com.example.goodguides.util.ajustarABarrasDelSistema
@@ -25,6 +30,7 @@ import com.google.android.material.appbar.MaterialToolbar
 /**
  * El mapa del tesoro completo: portada, ruta (pasos), consejos, valoración
  * (RatingBar), guardar en el botín, compartir y, si es propia, editar o hundir.
+ * También se pueden marcar los pasos hechos y dejar mensajes en botella (comentarios).
  */
 class DetalleGuiaActivity : AppCompatActivity() {
 
@@ -45,9 +51,15 @@ class DetalleGuiaActivity : AppCompatActivity() {
     private lateinit var tvDescripcion: TextView
     private lateinit var tvConsejos: TextView
     private lateinit var llPasos: LinearLayout
+    private lateinit var llFotos: LinearLayout
+    private lateinit var llSeccionFotos: LinearLayout
     private lateinit var rbMedia: RatingBar
     private lateinit var rbMiValoracion: RatingBar
     private lateinit var btnFavorita: Button
+    private lateinit var tvProgreso: TextView
+    private lateinit var llComentarios: LinearLayout
+    private lateinit var etComentario: EditText
+    private lateinit var prefs: PreferenciasManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,9 +85,16 @@ class DetalleGuiaActivity : AppCompatActivity() {
         tvDescripcion = findViewById(R.id.tvDescripcion)
         tvConsejos = findViewById(R.id.tvConsejos)
         llPasos = findViewById(R.id.llPasos)
+        llFotos = findViewById(R.id.llFotos)
+        llSeccionFotos = findViewById(R.id.llSeccionFotos)
         rbMedia = findViewById(R.id.rbMedia)
         rbMiValoracion = findViewById(R.id.rbMiValoracion)
         btnFavorita = findViewById(R.id.btnFavorita)
+        tvProgreso = findViewById(R.id.tvProgreso)
+        llComentarios = findViewById(R.id.llComentarios)
+        etComentario = findViewById(R.id.etComentario)
+        prefs = PreferenciasManager(this)
+        findViewById<View>(R.id.btnEnviarComentario).setOnClickListener { enviarComentario() }
 
         // Cuando el usuario valora la guía se guarda en la base de datos
         rbMiValoracion.setOnRatingBarChangeListener { _, valor, delUsuario ->
@@ -101,6 +120,7 @@ class DetalleGuiaActivity : AppCompatActivity() {
         }
         guia = g
         mostrarGuia(g)
+        cargarComentarios(g)
         invalidateOptionsMenu()
     }
 
@@ -119,20 +139,127 @@ class DetalleGuiaActivity : AppCompatActivity() {
         tvConsejos.text = g.consejos
         tvConsejos.textSize = tamanoTexto
 
-        // Una fila (item_paso.xml) por cada paso de la ruta
-        llPasos.removeAllViews()
-        for (paso in g.listaPasos()) {
-            val fila = layoutInflater.inflate(R.layout.item_paso, llPasos, false)
-            fila.findViewById<TextView>(R.id.tvNumero).text = paso.numero.toString()
-            val tvTexto = fila.findViewById<TextView>(R.id.tvTextoPaso)
-            tvTexto.text = paso.texto
-            tvTexto.textSize = tamanoTexto
-            llPasos.addView(fila)
-        }
+        mostrarPasos(g, tamanoTexto)
+
+        mostrarFotos(g)
 
         rbMiValoracion.rating = g.miValoracion
         mostrarMedia(g)
         actualizarBotonFavorita(g)
+    }
+
+    /**
+     * Una fila (item_paso.xml) por cada paso de la ruta.
+     * Al pulsar un paso se marca como hecho (se guarda en SharedPreferences).
+     */
+    private fun mostrarPasos(g: Guia, tamanoTexto: Float) {
+        val clave = g.remotoId.ifEmpty { g.id.toString() }
+        llPasos.removeAllViews()
+        for (paso in g.listaPasos()) {
+            val fila = layoutInflater.inflate(R.layout.item_paso, llPasos, false)
+            val tvNumero = fila.findViewById<TextView>(R.id.tvNumero)
+            val tvTexto = fila.findViewById<TextView>(R.id.tvTextoPaso)
+            tvTexto.text = paso.texto
+            tvTexto.textSize = tamanoTexto
+
+            pintarPaso(tvNumero, tvTexto, paso.numero, prefs.pasoHecho(clave, paso.numero))
+            fila.setOnClickListener {
+                val hecho = !prefs.pasoHecho(clave, paso.numero)
+                prefs.marcarPaso(clave, paso.numero, hecho)
+                pintarPaso(tvNumero, tvTexto, paso.numero, hecho)
+                actualizarProgreso(g, clave)
+            }
+            llPasos.addView(fila)
+        }
+        actualizarProgreso(g, clave)
+    }
+
+    /** Paso hecho: moneda con ✓ y texto tachado. */
+    private fun pintarPaso(tvNumero: TextView, tvTexto: TextView, numero: Int, hecho: Boolean) {
+        tvNumero.text = if (hecho) "✓" else numero.toString()
+        tvTexto.alpha = if (hecho) 0.5f else 1f
+        tvTexto.paintFlags = if (hecho) tvTexto.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+        else tvTexto.paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
+    }
+
+    private fun actualizarProgreso(g: Guia, clave: String) {
+        val total = g.listaPasos().size
+        val hechos = g.listaPasos().count { prefs.pasoHecho(clave, it.numero) }
+        tvProgreso.text = when {
+            hechos == 0 -> "Pulsa un paso cuando lo completes"
+            hechos == total -> "🏆 ¡Tesoro encontrado! Has completado la ruta"
+            else -> "Llevas $hechos de $total pasos"
+        }
+    }
+
+    /** Lee los mensajes en botella de Firestore. */
+    private fun cargarComentarios(g: Guia) {
+        ComentariosNube.cargar(g) { comentarios ->
+            if (isFinishing) return@cargar
+            llComentarios.removeAllViews()
+            if (comentarios.isEmpty()) {
+                val vacio = TextView(this)
+                vacio.text = "Aún no hay mensajes. ¡Lanza el primero!"
+                vacio.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.ITALIC)
+                llComentarios.addView(vacio)
+            }
+            comentarios.forEach { anadirComentario(it) }
+        }
+    }
+
+    private fun anadirComentario(c: Comentario) {
+        val tv = TextView(this)
+        tv.text = "🍾 ${c.autor} · ${c.fechaTexto()}\n${c.texto}"
+        tv.typeface = android.graphics.Typeface.SERIF
+        tv.setPadding(0, 8, 0, 8)
+        llComentarios.addView(tv)
+    }
+
+    private fun enviarComentario() {
+        val g = guia ?: return
+        val texto = etComentario.text.toString().trim()
+        if (texto.isEmpty()) {
+            etComentario.error = "El mensaje está vacío"
+            return
+        }
+        // Quitamos el "Aún no hay mensajes" si estaba
+        if (llComentarios.childCount == 1 && (llComentarios.getChildAt(0) as TextView).text.startsWith("Aún")) {
+            llComentarios.removeAllViews()
+        }
+        anadirComentario(ComentariosNube.enviar(g, texto))
+        etComentario.text.clear()
+        Toast.makeText(this, "¡Mensaje lanzado al mar!", Toast.LENGTH_SHORT).show()
+    }
+
+    /** Una miniatura por foto; al pulsarla se ve en grande en un diálogo. */
+    private fun mostrarFotos(g: Guia) {
+        val fotos = g.listaFotos()
+        llSeccionFotos.visibility = if (fotos.isEmpty()) View.GONE else View.VISIBLE
+        llFotos.removeAllViews()
+        val densidad = resources.displayMetrics.density
+        for (foto in fotos) {
+            val iv = ImageView(this)
+            val params = LinearLayout.LayoutParams((220 * densidad).toInt(), (130 * densidad).toInt())
+            params.marginEnd = (10 * densidad).toInt()
+            iv.layoutParams = params
+            iv.setBackgroundResource(R.drawable.fondo_portada)
+            ImagenUtils.cargarPortada(iv, foto)
+            iv.setOnClickListener { verFotoEnGrande(foto) }
+            llFotos.addView(iv)
+        }
+    }
+
+    private fun verFotoEnGrande(foto: String) {
+        val iv = ImageView(this)
+        iv.adjustViewBounds = true
+        ImagenUtils.cargarPortada(iv, foto)
+        iv.scaleType = ImageView.ScaleType.FIT_CENTER
+        val margen = (16 * resources.displayMetrics.density).toInt()
+        iv.setPadding(margen, margen, margen, 0)
+        AlertDialog.Builder(this)
+            .setView(iv)
+            .setPositiveButton("Cerrar", null)
+            .show()
     }
 
     private fun mostrarMedia(g: Guia) {
@@ -220,7 +347,9 @@ class DetalleGuiaActivity : AppCompatActivity() {
             .setMessage("\"${g.titulo}\" se irá al fondo del mar y no se podrá recuperar.")
             .setPositiveButton("Hundir") { _, _ ->
                 repositorio.eliminar(g.id)
+                NubeGuias.borrar(g) // también para el resto de la tripulación
                 ImagenUtils.borrar(g.imagen)
+                g.listaFotos().forEach { ImagenUtils.borrar(it) }
                 Toast.makeText(this, "Guía hundida", Toast.LENGTH_SHORT).show()
                 finish()
             }
