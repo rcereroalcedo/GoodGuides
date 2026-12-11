@@ -141,6 +141,27 @@
                 android:inputType="textMultiLine|textCapSentences"
                 android:minLines="4" />
 
+            <!-- Fotos de la ruta (opcionales): se pulsa una para quitarla -->
+            <Button
+                android:id="@+id/btnFotos"
+                style="@style/GG.BotonBorde"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Añadir fotos de la ruta" />
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/llFotos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
             <EditText
                 android:id="@+id/etConsejos"
                 android:layout_width="match_parent"

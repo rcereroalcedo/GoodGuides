@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Foto: capas del mundo; los diamantes salen al fondo, cerca de la lava -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="180">
+                <item android:offset="0" android:color="#FF9ED8F0" />
+                <item android:offset="1" android:color="#FF9ED8F0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF6FB45A" android:pathData="M0,20 h320 v8 h-320z" />
+    <path android:fillColor="#FF8A5A2B" android:pathData="M0,28 h320 v24 h-320z" />
+    <path android:fillColor="#FF7D7D7D" android:pathData="M0,52 h320 v52 h-320z" />
+    <path android:fillColor="#FF3E3E48" android:pathData="M0,104 h320 v52 h-320z" />
+    <path android:fillColor="#FFE07A1F" android:pathData="M0,156 h320 v24 h-320z" />
+    <path android:fillColor="#FFFFD54F" android:fillAlpha="0.6" android:pathData="M20,164 h30 v6 h-30z M140,162 h40 v6 h-40z M260,166 h36 v6 h-36z" />
+    <path android:fillColor="#FF5FD3D0" android:pathData="M60,130 h8 v8 h-8z M70,134 h6 v6 h-6z" />
+    <path android:fillColor="#FF5FD3D0" android:pathData="M150,138 h8 v8 h-8z M160,142 h6 v6 h-6z" />
+    <path android:fillColor="#FF5FD3D0" android:pathData="M230,126 h8 v8 h-8z M240,130 h6 v6 h-6z" />
+    <path android:fillColor="#FF5FD3D0" android:pathData="M280,140 h8 v8 h-8z M290,144 h6 v6 h-6z" />
+    <path android:fillColor="#FF5FD3D0" android:pathData="M100,70 h8 v8 h-8z M110,74 h6 v6 h-6z" />
+    <path android:strokeColor="#FFB23A2B" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M20,40 L20,140" />
+    <path android:fillColor="#FFB23A2B" android:pathData="M14,136 L26,136 L20,148 Z" />
+</vector>
