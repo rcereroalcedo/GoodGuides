@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.example.goodguides.R
 import com.example.goodguides.data.GuiaRepositorio
+import com.example.goodguides.data.NubeGuias
 import com.example.goodguides.data.PreferenciasManager
 import com.example.goodguides.model.Guia
 import com.example.goodguides.util.ImagenUtils
@@ -308,10 +309,12 @@ class CrearGuiaActivity : AppCompatActivity() {
             Toast.makeText(this, "Mapa corregido", Toast.LENGTH_SHORT).show()
         } else {
             guia.autor = PreferenciasManager(this).getUsuario().nombre
-            repositorio.insertar(guia)
+            guia.id = repositorio.insertar(guia)
             NotificacionHelper.mostrarGuiaPublicada(this, titulo)
             Toast.makeText(this, "¡Guía enterrada en el mapa!", Toast.LENGTH_SHORT).show()
         }
+        // Y se sube a Firestore para que la vea el resto de la tripulación
+        NubeGuias.subir(this, guia)
         finish()
     }
 
