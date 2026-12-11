@@ -73,6 +73,13 @@ class MainActivity : AppCompatActivity() {
         // La primera vez que se abre se muestra el mapa (catálogo)
         if (savedInstanceState == null) {
             bottomNav.selectedItemId = R.id.nav_mapa
+        } else {
+            // Al cambiar el modo noche la pantalla se vuelve a crear: se pone otra vez el título o el logo
+            when (supportFragmentManager.findFragmentById(R.id.contenedor)) {
+                is FavoritosFragment -> ponerTitulo("Mi botín")
+                is PerfilFragment -> ponerTitulo("Camarote del capitán")
+                else -> ponerTitulo(null)
+            }
         }
 
         pedirPermisoNotificacionesSiHaceFalta()
@@ -83,6 +90,10 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.contenedor, fragment)
             .commit()
+        ponerTitulo(titulo)
+    }
+
+    private fun ponerTitulo(titulo: String?) {
         title = titulo ?: ""
         supportActionBar?.setDisplayShowTitleEnabled(titulo != null)
         findViewById<View>(R.id.ivLogo).visibility = if (titulo == null) View.VISIBLE else View.GONE
