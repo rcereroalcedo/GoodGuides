@@ -16,6 +16,7 @@ data class Guia(
     var pasos: String = "",       // Un paso por línea
     var consejos: String = "",
     var imagen: String? = null,   // Ruta del fichero interno con la portada
+    var fotos: String = "",       // Más fotos de la ruta: una ruta por línea
     var fecha: String = "",       // dd/MM/yyyy
     var valoracionMedia: Float = 0f,
     var numVotos: Int = 0,
@@ -29,6 +30,11 @@ data class Guia(
     fun valoracionMostrada(): Float {
         if (miValoracion <= 0f) return valoracionMedia
         return (valoracionMedia * numVotos + miValoracion) / (numVotos + 1)
+    }
+
+    /** Fotos extra de la guía (pueden ser "res:nombre" o rutas de ficheros internos). */
+    fun listaFotos(): List<String> {
+        return fotos.lines().map { it.trim() }.filter { it.isNotEmpty() }
     }
 
     /** Convierte el texto de pasos (uno por línea) en una lista de Paso. */
